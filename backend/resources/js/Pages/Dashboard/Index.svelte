@@ -5,11 +5,11 @@
     import EmptyState from '@/components/EmptyState.svelte';
     import SvgBarChart from '@/components/SvgBarChart.svelte';
     import ShadcnSelect from '@/components/ShadcnSelect.svelte';
+    import ShadcnDatePicker from '@/components/ShadcnDatePicker.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import { Button } from '@/components/ui/button';
     import { Badge } from '@/components/ui/badge';
-    import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
     import { formatIdr, formatNumber, txTypeLabel } from '$lib/format';
     import Wallet from '@lucide/svelte/icons/wallet';
@@ -111,11 +111,11 @@
                     {#if period === 'custom'}
                         <div class="space-y-1.5">
                             <Label for="dash-from">Dari</Label>
-                            <Input id="dash-from" type="date" bind:value={from} class="h-11" />
+                            <ShadcnDatePicker id="dash-from" bind:value={from} class="sm:w-44" />
                         </div>
                         <div class="space-y-1.5">
                             <Label for="dash-to">Sampai</Label>
-                            <Input id="dash-to" type="date" bind:value={to} class="h-11" />
+                            <ShadcnDatePicker id="dash-to" bind:value={to} class="sm:w-44" />
                         </div>
                     {/if}
 

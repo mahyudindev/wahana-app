@@ -1,7 +1,8 @@
 <script lang="ts">
     import { page, useForm } from '@inertiajs/svelte';
+    import { toast } from 'svelte-sonner';
+    import { Toaster } from '@/components/ui/sonner';
     import * as Card from '@/components/ui/card';
-    import * as Alert from '@/components/ui/alert';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
@@ -15,9 +16,22 @@
         remember: false,
     });
 
+    let isDark = $state(false);
+    $effect(() => {
+        if (typeof document !== 'undefined') {
+            isDark = document.documentElement.classList.contains('dark');
+        }
+    });
+
     function submit(e: SubmitEvent): void {
         e.preventDefault();
         form.post('/login', {
+            onError: (errors) => {
+                const firstErr = Object.values(errors)[0];
+                if (firstErr) {
+                    toast.error(String(firstErr));
+                }
+            },
             onFinish: () => form.reset('password'),
         });
     }
@@ -26,6 +40,14 @@
 <svelte:head>
     <title>Masuk | {playground.name}</title>
 </svelte:head>
+
+<Toaster
+    theme={isDark ? 'dark' : 'light'}
+    position="top-right"
+    richColors
+    closeButton
+    duration={6000}
+/>
 
 <div class="flex min-h-dvh flex-col items-center justify-center bg-sidebar px-4 py-10">
     <main class="w-full max-w-md space-y-6">
@@ -49,12 +71,6 @@
             </Card.Header>
             <Card.Content>
                 <form onsubmit={submit} class="space-y-4">
-                    {#if form.errors.email}
-                        <Alert.Root variant="destructive">
-                            <Alert.Description>{form.errors.email}</Alert.Description>
-                        </Alert.Root>
-                    {/if}
-
                     <div class="space-y-2">
                         <Label for="email">Email Staf</Label>
                         <Input
@@ -63,6 +79,7 @@
                             autocomplete="email"
                             required
                             placeholder="nama@playground.id"
+                            aria-invalid={!!form.errors.email}
                             bind:value={form.email}
                             class="min-h-[44px]"
                         />

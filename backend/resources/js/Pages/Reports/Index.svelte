@@ -5,11 +5,11 @@
     import SvgBarChart from '@/components/SvgBarChart.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
     import ShadcnSelect from '@/components/ShadcnSelect.svelte';
+    import ShadcnDatePicker from '@/components/ShadcnDatePicker.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Tabs from '@/components/ui/tabs';
     import { Button } from '@/components/ui/button';
-    import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
     import { Badge } from '@/components/ui/badge';
     import { formatIdr, formatNumber, statusBadgeClass } from '$lib/format';
@@ -102,11 +102,11 @@
                 {#if period === 'custom'}
                     <div class="space-y-1.5">
                         <Label for="rpt_from">Dari (WIB)</Label>
-                        <Input id="rpt_from" type="date" bind:value={from} class="h-11" />
+                        <ShadcnDatePicker id="rpt_from" bind:value={from} />
                     </div>
                     <div class="space-y-1.5">
                         <Label for="rpt_to">Sampai (WIB)</Label>
-                        <Input id="rpt_to" type="date" bind:value={to} class="h-11" />
+                        <ShadcnDatePicker id="rpt_to" bind:value={to} />
                     </div>
                 {/if}
                 <div class="space-y-1.5">

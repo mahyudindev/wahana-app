@@ -78,7 +78,14 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
         await page.getByRole('option', { name: '2 Lembar' }).click();
 
         await page.getByRole('button', { name: 'Simpan Pengaturan' }).click();
-        await expect(page.getByText('Pengaturan Playground dan tarif kartu berhasil disimpan.')).toBeVisible();
+        const savedToast = page.locator('[data-sonner-toast]').filter({ hasText: 'Pengaturan Playground dan tarif kartu berhasil disimpan.' }).first();
+        await expect(savedToast).toBeVisible();
+        if (!isMobile) {
+            const toastBox = await savedToast.boundingBox();
+            expect(toastBox).toBeTruthy();
+            expect(toastBox!.x).toBeGreaterThan(700);
+            expect(toastBox!.y).toBeLessThan(180);
+        }
 
         await page.reload();
         await expect(page.locator('#set_printer_mode')).toContainText('Built-in Blueprint mPOS332');
@@ -93,7 +100,8 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
         await page.locator('#set_copies').click();
         await page.getByRole('option', { name: '1 Lembar' }).click();
         await page.getByRole('button', { name: 'Simpan Pengaturan' }).click();
-        await expect(page.getByText('Pengaturan Playground dan tarif kartu berhasil disimpan.')).toBeVisible();
+        const restoredToast = page.locator('[data-sonner-toast]').filter({ hasText: 'Pengaturan Playground dan tarif kartu berhasil disimpan.' }).first();
+        await expect(restoredToast).toBeVisible();
 
         // 5. Open Shift if not open
         await page.goto('/shifts');

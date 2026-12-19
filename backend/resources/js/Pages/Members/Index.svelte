@@ -3,6 +3,7 @@
     import AppShell from '@/components/AppShell.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
     import ShadcnSelect from '@/components/ShadcnSelect.svelte';
+    import ShadcnDatePicker from '@/components/ShadcnDatePicker.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Dialog from '@/components/ui/dialog';
@@ -218,7 +219,12 @@
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="space-y-1.5">
                         <Label for="reg_dob">Tanggal Lahir (Opsional)</Label>
-                        <Input id="reg_dob" type="date" bind:value={form.date_of_birth} class="min-h-[44px]" />
+                        <ShadcnDatePicker
+                            id="reg_dob"
+                            bind:value={form.date_of_birth}
+                            placeholder="Pilih tanggal lahir"
+                            clearable
+                        />
                     </div>
                     <div class="space-y-1.5">
                         <Label for="reg_gender">Gender (Opsional)</Label>

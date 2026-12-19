@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -51,6 +52,11 @@ class HandleInertiaRequests extends Middleware
                 'logo_url' => '/images/playground-logo.jpg',
             ],
             'flash' => [
+                'id' => fn () => (
+                    $request->session()->has('success')
+                    || $request->session()->has('error')
+                    || $request->session()->has('pairing_secret')
+                ) ? Str::uuid()->toString() : null,
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'pairing_secret' => fn () => $request->session()->get('pairing_secret'),

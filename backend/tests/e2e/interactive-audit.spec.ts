@@ -15,10 +15,13 @@ test.describe('Interactive Controls, Tabs, Modals & Tablet Breakpoint Audit', ()
         await page.getByRole('button', { name: 'Masuk Dashboard' }).click();
         await page.waitForURL('**/dashboard');
 
-        // Dashboard filters via shadcn Select
+        // Dashboard filters via shadcn Select & shadcn Calendar DatePicker
         await page.locator('#dash-period').click();
-        await page.getByRole('option', { name: 'Hari Ini' }).click();
-        await page.waitForTimeout(300);
+        await page.getByRole('option', { name: 'Rentang Kustom' }).click();
+        await page.locator('#dash-from').click();
+        await expect(page.locator('[data-slot="popover-content"]')).toBeVisible();
+        await page.locator('[data-slot="popover-content"] [data-bits-day]:not([data-outside-month])').first().click();
+        await expect(page.locator('[data-slot="popover-content"]')).toBeHidden();
         await page.locator('#dash-period').click();
         await page.getByRole('option', { name: 'Bulan Ini' }).click();
 
