@@ -1,0 +1,20 @@
+{
+    "extends": "@tsconfig/svelte/tsconfig.json",
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "skipLibCheck": true,
+        "ignoreDeprecations": "6.0",
+        "allowJs": true,
+        "checkJs": false,
+        "isolatedModules": true,
+        "baseUrl": ".",
+        "paths": {
+            "@/*": ["resources/js/*"],
+            "$lib/*": ["resources/js/lib/*"]
+        }
+    },
+    "include": ["resources/js/**/*.ts", "resources/js/**/*.svelte"]
+}

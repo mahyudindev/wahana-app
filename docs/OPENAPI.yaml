@@ -1,0 +1,154 @@
+openapi: 3.1.0
+info:
+  title: Playground Management & Cashless Membership API
+  version: 1.2.0
+  description: REST API for Playground Owner/Admin & Blueprint mPOS332 Flutter POS terminal.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+    DeviceIdHeader:
+      type: apiKey
+      in: header
+      name: X-Device-Id
+    DeviceTokenHeader:
+      type: apiKey
+      in: header
+      name: X-Device-Token
+paths:
+  /health:
+    get:
+      summary: Health check and minimum POS app version
+      responses:
+        '200': { description: OK }
+  /devices/pair:
+    post:
+      summary: Pair POS terminal using one-time pairing code
+      responses:
+        '200': { description: Paired device token returned once }
+  /auth/login:
+    post:
+      summary: Staff login returning Sanctum Bearer token and playground settings
+      responses:
+        '200': { description: Authenticated }
+  /auth/logout:
+    post:
+      summary: Revoke current Sanctum token
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Logged out }
+  /auth/me:
+    get:
+      summary: Current staff profile, permissions, and active open shift
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Profile returned }
+  /shifts/current:
+    get:
+      summary: Get active open shift for current cashier
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Current shift or null }
+  /shifts/open:
+    post:
+      summary: Open mandatory cashier shift with opening cash float
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Shift opened }
+  /shifts/close:
+    post:
+      summary: Close shift with actual cash count and variance calculation
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Shift closed }
+  /members:
+    get:
+      summary: List and search members
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Paginated member list }
+    post:
+      summary: Register member (name + phone required) and issue NFC card with configurable fee
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Member, wallet, and active card created }
+  /cards/lookup:
+    post:
+      summary: Lookup member and wallet balance by normalized NFC UID
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Member and wallet summary }
+  /cards/{id}/block:
+    post:
+      summary: Immediately block or mark card as lost
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Card blocked }
+  /cards/{id}/replace:
+    post:
+      summary: Replace lost card with a new UID on existing member preserving wallet balance
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Card replaced }
+  /wallet/topups:
+    post:
+      summary: Idempotent wallet top-up requiring open cashier shift
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Top-up posted to immutable ledger }
+  /wallet/adjustments:
+    post:
+      summary: Supervisor/Owner PIN-protected manual balance adjustment
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Adjustment posted }
+  /wahana:
+    get:
+      summary: List wahana and effective weekday/weekend IDR prices
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Wahana list }
+    post:
+      summary: Create wahana
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Wahana created }
+  /transactions/play:
+    post:
+      summary: Idempotent cashless play debit with row locking and price snapshot
+      security: [{ BearerAuth: [], DeviceIdHeader: [], DeviceTokenHeader: [] }]
+      responses:
+        '201': { description: Play transaction posted }
+  /transactions/by-idempotency/{key}:
+    get:
+      summary: Network-timeout recovery lookup by client Idempotency-Key
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Transaction found }
+  /transactions/{id}/refund:
+    post:
+      summary: Supervisor/Owner PIN-authorized refund back to member wallet
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Refund posted }
+  /reports/overview:
+    get:
+      summary: Financial & operational overview KPIs
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Overview metrics }
+  /reports/export/pdf:
+    get:
+      summary: Download formatted PDF report
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: PDF binary }
+  /reports/export/excel:
+    get:
+      summary: Download multi-sheet Excel (.xlsx) report
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: XLSX binary }

@@ -1,0 +1,21 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Playwright artifacts
+backend/playwright-report/
+backend/test-results/
+backend/blob-report/
+backend/playwright/.cache/
+
+# PostgreSQL / Docker local runtime volumes
+*.sqlite
+*.sqlite3
