@@ -2,6 +2,9 @@
     import { page, router } from '@inertiajs/svelte';
     import * as Sidebar from '@/components/ui/sidebar';
     import { useSidebar } from '@/components/ui/sidebar';
+    import * as Avatar from '@/components/ui/avatar';
+    import * as DropdownMenu from '@/components/ui/dropdown-menu';
+    import { Badge } from '@/components/ui/badge';
     import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
     import Clock from '@lucide/svelte/icons/clock';
     import Users from '@lucide/svelte/icons/users';
@@ -12,6 +15,7 @@
     import ShieldCheck from '@lucide/svelte/icons/shield-check';
     import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone';
     import Settings2 from '@lucide/svelte/icons/settings-2';
+    import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
     import LogOut from '@lucide/svelte/icons/log-out';
 
     type NavItem = {
@@ -32,6 +36,12 @@
     const perms = $derived(user?.permissions ?? {});
     const playground = $derived((page.props as any).playground ?? { name: 'Playground Arena', logo_url: '/images/playground-logo.jpg' });
     const currentUrl = $derived(page.url ?? '/dashboard');
+
+    const initials = $derived.by(() => {
+        const name = String(user?.name ?? 'PG').trim();
+        const parts = name.split(/\s+/).slice(0, 2);
+        return parts.map((p) => p[0]?.toUpperCase() ?? '').join('') || 'PG';
+    });
 
     const navGroups = $derived<NavGroup[]>([
         {
@@ -88,11 +98,11 @@
                                 alt={playground.name}
                                 width="36"
                                 height="36"
-                                class="size-8 shrink-0 rounded-lg border border-white/15 object-cover"
+                                class="size-8 shrink-0 rounded-md border border-white/10 object-cover"
                             />
                             <div class="grid flex-1 text-left text-sm leading-tight">
                                 <span class="truncate font-bold text-white">{playground.name}</span>
-                                <span class="truncate text-xs text-slate-300">Cashless System</span>
+                                <span class="truncate text-xs text-zinc-400">Cashless Platform</span>
                             </div>
                         </a>
                     {/snippet}
@@ -107,7 +117,7 @@
                 {@const visibleItems = group.items.filter((i) => i.show)}
                 {#if visibleItems.length > 0}
                     <Sidebar.Group>
-                        <Sidebar.GroupLabel class="text-xs font-semibold tracking-wide text-slate-300/80 uppercase">
+                        <Sidebar.GroupLabel class="text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
                             {group.title}
                         </Sidebar.GroupLabel>
                         <Sidebar.GroupContent>
@@ -118,7 +128,7 @@
                                         <Sidebar.MenuButton
                                             isActive={active}
                                             tooltipContent={item.label}
-                                            class="min-h-[44px] rounded-lg px-2.5 text-slate-200 hover:bg-sidebar-accent hover:text-white data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-white"
+                                            class="min-h-[40px] rounded-md border border-transparent px-2.5 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 data-[active=true]:border-violet-500/30 data-[active=true]:bg-violet-500/15 data-[active=true]:font-medium data-[active=true]:text-white"
                                         >
                                             {#snippet child({ props })}
                                                 <a
@@ -127,7 +137,7 @@
                                                     aria-current={active ? 'page' : undefined}
                                                     {...props}
                                                 >
-                                                    <item.icon class="size-5 shrink-0" aria-hidden="true" />
+                                                    <item.icon class="size-4 shrink-0" aria-hidden="true" />
                                                     <span>{item.label}</span>
                                                 </a>
                                             {/snippet}
@@ -142,24 +152,54 @@
         </nav>
     </Sidebar.Content>
 
-    <Sidebar.Footer class="border-t border-sidebar-border p-2">
-        {#if user && (sidebar.open || sidebar.isMobile)}
-            <div class="px-2 py-1.5">
-                <p class="truncate text-sm font-semibold text-white">{user.name}</p>
-                <p class="truncate text-xs text-slate-300">{user.role_label}</p>
+    <Sidebar.Footer class="space-y-2 border-t border-sidebar-border p-2">
+        {#if sidebar.open || sidebar.isMobile}
+            <div class="flex items-center justify-between rounded-md border border-zinc-800 bg-zinc-900/60 px-2.5 py-2">
+                <span class="text-xs font-medium text-zinc-300">Cashless POS</span>
+                <Badge variant="outline" class="border-violet-500/40 bg-violet-500/15 text-[10px] font-semibold text-violet-300">
+                    LIVE
+                </Badge>
             </div>
         {/if}
+
         <Sidebar.Menu>
             <Sidebar.MenuItem>
-                <Sidebar.MenuButton
-                    onclick={logout}
-                    tooltipContent="Keluar"
-                    aria-label="Keluar dari akun"
-                    class="min-h-[44px] rounded-lg text-slate-200 hover:bg-sidebar-accent hover:text-white"
-                >
-                    <LogOut class="size-4 shrink-0" aria-hidden="true" />
-                    <span>Keluar</span>
-                </Sidebar.MenuButton>
+                <DropdownMenu.Root>
+                    <DropdownMenu.Trigger>
+                        {#snippet child({ props })}
+                            <Sidebar.MenuButton
+                                size="lg"
+                                tooltipContent={user?.name ?? 'Akun'}
+                                class="hover:bg-zinc-900 data-[state=open]:bg-zinc-900"
+                                {...props}
+                            >
+                                <Avatar.Root size="sm" class="rounded-md">
+                                    <Avatar.Fallback class="rounded-md bg-zinc-800 text-xs font-semibold text-zinc-100">
+                                        {initials}
+                                    </Avatar.Fallback>
+                                </Avatar.Root>
+                                <div class="grid flex-1 text-left text-xs leading-tight">
+                                    <span class="truncate font-semibold text-zinc-100">{user?.name ?? 'Staf'}</span>
+                                    <span class="truncate text-zinc-400">{user?.role_label ?? '-'}</span>
+                                </div>
+                                <ChevronsUpDown class="ml-auto size-4 text-zinc-400" aria-hidden="true" />
+                            </Sidebar.MenuButton>
+                        {/snippet}
+                    </DropdownMenu.Trigger>
+                    <DropdownMenu.Content side="top" align="end" class="w-56">
+                        <DropdownMenu.Label class="font-normal">
+                            <div class="flex flex-col space-y-1">
+                                <p class="text-sm font-semibold leading-none">{user?.name ?? 'Staf'}</p>
+                                <p class="text-xs text-muted-foreground leading-none">{user?.email ?? ''}</p>
+                            </div>
+                        </DropdownMenu.Label>
+                        <DropdownMenu.Separator />
+                        <DropdownMenu.Item onclick={logout} class="text-destructive focus:text-destructive">
+                            <LogOut class="mr-2 size-4" aria-hidden="true" />
+                            <span>Keluar dari akun</span>
+                        </DropdownMenu.Item>
+                    </DropdownMenu.Content>
+                </DropdownMenu.Root>
             </Sidebar.MenuItem>
         </Sidebar.Menu>
     </Sidebar.Footer>

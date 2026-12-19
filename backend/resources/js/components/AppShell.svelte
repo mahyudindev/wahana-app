@@ -12,10 +12,12 @@
     let {
         title,
         subtitle = '',
+        actions,
         children,
     }: {
         title: string;
         subtitle?: string;
+        actions?: Snippet;
         children: Snippet;
     } = $props();
 
@@ -47,12 +49,8 @@
         if (key === lastFlashKey) return;
         lastFlashKey = key;
 
-        if (f.success) {
-            toast.success(String(f.success));
-        }
-        if (f.error) {
-            toast.error(String(f.error));
-        }
+        if (f.success) toast.success(String(f.success));
+        if (f.error) toast.error(String(f.error));
         if (f.pairing_secret) {
             toast.info(
                 `Terminal ${f.pairing_secret.device_code} aktif. Kode pairing: ${f.pairing_secret.pairing_code}`,
@@ -111,11 +109,25 @@
     <AppSidebar />
 
     <Sidebar.Inset class="min-w-0 w-full flex-1 bg-background text-foreground">
-        <AppTopbar {title} {subtitle} {isDark} onToggleTheme={toggleTheme} />
+        <AppTopbar {title} {isDark} onToggleTheme={toggleTheme} />
 
         <div id="main-content" tabindex="-1" class="w-full flex-1 space-y-6 p-4 sm:p-6">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div class="min-w-0 space-y-0.5">
+                    <h1 class="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
+                    {#if subtitle}
+                        <p class="text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
+                    {/if}
+                </div>
+                {#if actions}
+                    <div class="flex flex-wrap items-center gap-2">
+                        {@render actions()}
+                    </div>
+                {/if}
+            </div>
+
             {#if flash.pairing_secret}
-                <Alert.Root class="border-amber-500 bg-amber-50 text-slate-950 dark:bg-amber-950/60 dark:text-amber-100">
+                <Alert.Root class="border-amber-500/60 bg-amber-50 text-slate-950 dark:bg-amber-950/50 dark:text-amber-100">
                     <Alert.Title class="font-bold">Kode Pairing Terminal POS (Tampil 1 Kali)</Alert.Title>
                     <Alert.Description class="mt-1 flex flex-wrap items-center justify-between gap-3">
                         <div class="space-y-1">

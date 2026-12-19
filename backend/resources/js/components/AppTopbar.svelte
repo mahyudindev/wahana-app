@@ -12,12 +12,10 @@
 
     let {
         title,
-        subtitle = '',
         isDark,
         onToggleTheme,
     }: {
         title: string;
-        subtitle?: string;
         isDark: boolean;
         onToggleTheme: () => void;
     } = $props();
@@ -26,8 +24,8 @@
     const user = $derived((page.props as any).auth?.user);
 </script>
 
-<header class="sticky top-0 z-30 flex min-h-16 w-full items-center justify-between gap-3 border-b border-border bg-card/95 px-4 py-2 backdrop-blur-xs sm:px-6">
-    <div class="flex min-w-0 items-center gap-3">
+<header class="sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur-xs sm:px-6">
+    <div class="flex min-w-0 items-center gap-2.5">
         {#if sidebar.isMobile}
             <Button
                 type="button"
@@ -43,9 +41,9 @@
         {:else}
             <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon"
-                class="min-h-[44px] min-w-[44px]"
+                class="min-h-[44px] min-w-[44px] text-muted-foreground hover:text-foreground"
                 aria-label={sidebar.open ? 'Ciutkan sidebar' : 'Perluas sidebar'}
                 aria-expanded={sidebar.open}
                 onclick={() => sidebar.toggle()}
@@ -58,25 +56,21 @@
             </Button>
         {/if}
 
-        <Separator orientation="vertical" class="hidden h-5 sm:block" />
+        <Separator orientation="vertical" class="h-4" />
 
-        <div class="min-w-0">
-            <h1 class="truncate text-lg font-bold tracking-tight text-foreground sm:text-xl">{title}</h1>
-            {#if subtitle}
-                <p class="hidden truncate text-xs text-muted-foreground sm:block">{subtitle}</p>
-            {/if}
-        </div>
+        <span class="truncate text-sm font-medium text-foreground">{title}</span>
     </div>
 
-    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+    <div class="flex shrink-0 items-center gap-2">
         {#if user}
-            <Badge variant="secondary" class="hidden sm:inline-flex">
+            <Badge variant="outline" class="hidden sm:inline-flex font-normal text-muted-foreground">
                 {user.role_label}
             </Badge>
         {/if}
         <Button
             type="button"
             variant="outline"
+            size="sm"
             class="min-h-[44px] min-w-[44px] gap-2 px-3"
             onclick={onToggleTheme}
             aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
