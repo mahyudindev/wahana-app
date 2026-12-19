@@ -27,9 +27,16 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
         await page.waitForURL('**/dashboard');
         await expect(page.getByRole('heading', { level: 1 })).toContainText('Ringkasan Operasional');
 
-        // 2. Zero horizontal overflow & theme toggle persistence
+        // 2. Zero horizontal overflow, full-width layout, & theme toggle persistence
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow).toBeLessThanOrEqual(1);
+        if (!isMobile) {
+            await page.setViewportSize({ width: 1920, height: 1080 });
+            const rect = await page.locator('#main-content').boundingBox();
+            expect(rect).toBeTruthy();
+            expect((rect!.x + rect!.width)).toBeGreaterThanOrEqual(1910);
+            await page.setViewportSize({ width: 1280, height: 720 });
+        }
 
         const themeBtn = page.getByRole('button', { name: /Aktifkan mode gelap/i });
         await themeBtn.click();
@@ -57,26 +64,34 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
             await page.getByRole('button', { name: 'Perluas sidebar' }).click();
         }
 
-        // 4. Settings: configure free/custom card pricing & thermal printer defaults
+        // 4. Settings: configure free/custom card pricing & thermal printer defaults via shadcn Select
         await page.goto('/settings');
         await expect(page.getByRole('heading', { level: 1 })).toContainText('Pengaturan & Audit Log');
         await page.getByLabel(/Biaya Kartu Baru/i).fill('10000');
         await page.getByLabel(/Biaya Ganti Kartu Hilang/i).fill('15000');
-        await page.locator('#set_printer_mode').selectOption('mpos332');
-        await page.locator('#set_paper_width').selectOption('80');
-        await page.locator('#set_copies').selectOption('2');
+
+        await page.locator('#set_printer_mode').click();
+        await page.getByRole('option', { name: 'Built-in Blueprint mPOS332' }).click();
+        await page.locator('#set_paper_width').click();
+        await page.getByRole('option', { name: '80 mm (48 Karakter)' }).click();
+        await page.locator('#set_copies').click();
+        await page.getByRole('option', { name: '2 Lembar' }).click();
+
         await page.getByRole('button', { name: 'Simpan Pengaturan' }).click();
         await expect(page.getByText('Pengaturan Playground dan tarif kartu berhasil disimpan.')).toBeVisible();
 
         await page.reload();
-        await expect(page.locator('#set_printer_mode')).toHaveValue('mpos332');
-        await expect(page.locator('#set_paper_width')).toHaveValue('80');
-        await expect(page.locator('#set_copies')).toHaveValue('2');
+        await expect(page.locator('#set_printer_mode')).toContainText('Built-in Blueprint mPOS332');
+        await expect(page.locator('#set_paper_width')).toContainText('80 mm (48 Karakter)');
+        await expect(page.locator('#set_copies')).toContainText('2 Lembar');
 
         // Restore Bluetooth 58mm default
-        await page.locator('#set_printer_mode').selectOption('bluetooth');
-        await page.locator('#set_paper_width').selectOption('58');
-        await page.locator('#set_copies').selectOption('1');
+        await page.locator('#set_printer_mode').click();
+        await page.getByRole('option', { name: 'Bluetooth Thermal ESC/POS' }).click();
+        await page.locator('#set_paper_width').click();
+        await page.getByRole('option', { name: '58 mm (32 Karakter)' }).click();
+        await page.locator('#set_copies').click();
+        await page.getByRole('option', { name: '1 Lembar' }).click();
         await page.getByRole('button', { name: 'Simpan Pengaturan' }).click();
         await expect(page.getByText('Pengaturan Playground dan tarif kartu berhasil disimpan.')).toBeVisible();
 

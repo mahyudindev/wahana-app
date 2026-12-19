@@ -15,10 +15,12 @@ test.describe('Interactive Controls, Tabs, Modals & Tablet Breakpoint Audit', ()
         await page.getByRole('button', { name: 'Masuk Dashboard' }).click();
         await page.waitForURL('**/dashboard');
 
-        // Dashboard filters
-        await page.locator('#dash-period').selectOption('today');
+        // Dashboard filters via shadcn Select
+        await page.locator('#dash-period').click();
+        await page.getByRole('option', { name: 'Hari Ini' }).click();
         await page.waitForTimeout(300);
-        await page.locator('#dash-period').selectOption('this_month');
+        await page.locator('#dash-period').click();
+        await page.getByRole('option', { name: 'Bulan Ini' }).click();
 
         // Wahana create & cancel modal + category modal
         await page.goto('/wahana');

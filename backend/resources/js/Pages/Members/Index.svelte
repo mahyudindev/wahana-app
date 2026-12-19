@@ -2,6 +2,7 @@
     import { router, useForm } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Dialog from '@/components/ui/dialog';
@@ -26,6 +27,24 @@
     let search = $state(filters.search);
     let status = $state(filters.status);
     let registerOpen = $state(false);
+
+    const statusOptions = [
+        { value: '', label: 'Semua Status' },
+        { value: 'active', label: 'Aktif' },
+        { value: 'suspended', label: 'Ditangguhkan' },
+        { value: 'blocked', label: 'Diblokir' },
+    ];
+
+    const genderOptions = [
+        { value: '', label: 'Tidak dipilih' },
+        { value: 'L', label: 'Laki-laki' },
+        { value: 'P', label: 'Perempuan' },
+    ];
+
+    const paymentOptions = [
+        { value: 'cash', label: 'Tunai di Kasir' },
+        { value: 'noncash', label: 'Non-Tunai (QRIS/EDC)' },
+    ];
 
     const form = useForm({
         full_name: '',
@@ -82,17 +101,12 @@
                     </div>
                     <div class="space-y-1.5 sm:w-44">
                         <Label for="member-status-filter">Status</Label>
-                        <select
+                        <ShadcnSelect
                             id="member-status-filter"
                             bind:value={status}
-                            onchange={() => runSearch()}
-                            class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="active">Aktif</option>
-                            <option value="suspended">Ditangguhkan</option>
-                            <option value="blocked">Diblokir</option>
-                        </select>
+                            options={statusOptions}
+                            onValueChange={() => runSearch()}
+                        />
                     </div>
                     <Button type="submit" variant="outline" class="min-h-[44px]">Cari</Button>
                 </form>
@@ -208,21 +222,14 @@
                     </div>
                     <div class="space-y-1.5">
                         <Label for="reg_gender">Gender (Opsional)</Label>
-                        <select id="reg_gender" bind:value={form.gender} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                            <option value="">Tidak dipilih</option>
-                            <option value="L">Laki-laki</option>
-                            <option value="P">Perempuan</option>
-                        </select>
+                        <ShadcnSelect id="reg_gender" bind:value={form.gender} options={genderOptions} />
                     </div>
                 </div>
 
                 {#if cardIssuanceFee > 0}
                     <div class="space-y-1.5">
                         <Label for="reg_payment">Metode Pembayaran Biaya Kartu</Label>
-                        <select id="reg_payment" bind:value={form.payment_method} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                            <option value="cash">Tunai di Kasir</option>
-                            <option value="noncash">Non-Tunai (QRIS/EDC)</option>
-                        </select>
+                        <ShadcnSelect id="reg_payment" bind:value={form.payment_method} options={paymentOptions} />
                     </div>
                 {/if}
 

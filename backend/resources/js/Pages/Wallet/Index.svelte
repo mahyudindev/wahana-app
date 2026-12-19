@@ -2,6 +2,7 @@
     import { page, router, useForm } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Dialog from '@/components/ui/dialog';
@@ -28,6 +29,21 @@
 
     const perms = $derived((page.props as any).auth?.user?.permissions ?? {});
     const presets = [20000, 50000, 100000, 200000];
+
+    const topupMemberOptions = $derived([
+        { value: '', label: 'Atau isi UID kartu di bawah...' },
+        ...members.map((m) => ({ value: m.id, label: `${m.full_name} (${m.member_code}) - ${formatIdr(m.balance)}` })),
+    ]);
+
+    const paymentMethodOptions = $derived([
+        { value: 'cash', label: 'Tunai di Kasir' },
+        ...(allowNoncash ? [{ value: 'noncash', label: 'Non-Tunai (QRIS / Transfer / EDC)' }] : []),
+    ]);
+
+    const adjustMemberOptions = $derived([
+        { value: '', label: 'Pilih Member...' },
+        ...members.map((m) => ({ value: m.id, label: `${m.full_name} (${formatIdr(m.balance)})` })),
+    ]);
 
     const topupForm = useForm({
         member_id: '',
@@ -133,16 +149,7 @@
                 <form onsubmit={submitTopup} class="space-y-4">
                     <div class="space-y-1.5">
                         <Label for="topup_member">Pilih Member</Label>
-                        <select
-                            id="topup_member"
-                            bind:value={topupForm.member_id}
-                            class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
-                        >
-                            <option value="">Atau isi UID kartu di bawah...</option>
-                            {#each members as m}
-                                <option value={m.id}>{m.full_name} ({m.member_code}) - {formatIdr(m.balance)}</option>
-                            {/each}
-                        </select>
+                        <ShadcnSelect id="topup_member" bind:value={topupForm.member_id} options={topupMemberOptions} />
                     </div>
 
                     <div class="space-y-1.5">
@@ -169,12 +176,7 @@
 
                     <div class="space-y-1.5">
                         <Label for="topup_method">Metode Pembayaran</Label>
-                        <select id="topup_method" bind:value={topupForm.payment_method} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                            <option value="cash">Tunai di Kasir</option>
-                            {#if allowNoncash}
-                                <option value="noncash">Non-Tunai (QRIS / Transfer / EDC)</option>
-                            {/if}
-                        </select>
+                        <ShadcnSelect id="topup_method" bind:value={topupForm.payment_method} options={paymentMethodOptions} />
                     </div>
 
                     <div class="space-y-1.5">
@@ -242,12 +244,7 @@
             <form onsubmit={submitAdjust} class="space-y-4">
                 <div class="space-y-1.5">
                     <Label for="adj_member">Member</Label>
-                    <select id="adj_member" required bind:value={adjustForm.member_id} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="">Pilih Member...</option>
-                        {#each members as m}
-                            <option value={m.id}>{m.full_name} ({formatIdr(m.balance)})</option>
-                        {/each}
-                    </select>
+                    <ShadcnSelect id="adj_member" bind:value={adjustForm.member_id} options={adjustMemberOptions} />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="adj_amount">Nominal Penyesuaian (IDR)</Label>
@@ -263,7 +260,7 @@
                 </div>
                 <Dialog.Footer>
                     <Button type="button" variant="outline" class="min-h-[44px]" onclick={() => (adjustOpen = false)}>Batal</Button>
-                    <Button type="submit" disabled={adjustForm.processing} class="min-h-[44px]">Simpan Penyesuaian</Button>
+                    <Button type="submit" disabled={adjustForm.processing || !adjustForm.member_id} class="min-h-[44px]">Simpan Penyesuaian</Button>
                 </Dialog.Footer>
             </form>
         </Dialog.Content>

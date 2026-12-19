@@ -2,6 +2,7 @@
     import { page, useForm } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Dialog from '@/components/ui/dialog';
@@ -38,6 +39,16 @@
     });
 
     const catForm = useForm({ name: '' });
+
+    const categoryOptions = $derived([
+        { value: '', label: 'Tanpa Kategori' },
+        ...categories.map((c) => ({ value: c.id, label: c.name })),
+    ]);
+
+    const statusOptions = [
+        { value: 'active', label: 'Aktif' },
+        { value: 'inactive', label: 'Nonaktif' },
+    ];
 
     function openCreate(): void {
         editing = null;
@@ -176,12 +187,7 @@
                     </div>
                     <div class="space-y-1.5">
                         <Label for="wh_cat">Kategori</Label>
-                        <select id="wh_cat" bind:value={form.category_id} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                            <option value="">Tanpa Kategori</option>
-                            {#each categories as c}
-                                <option value={c.id}>{c.name}</option>
-                            {/each}
-                        </select>
+                        <ShadcnSelect id="wh_cat" bind:value={form.category_id} options={categoryOptions} />
                     </div>
                 </div>
                 <div class="space-y-1.5">
@@ -205,10 +211,7 @@
                     </div>
                     <div class="space-y-1.5">
                         <Label for="wh_status">Status</Label>
-                        <select id="wh_status" bind:value={form.status} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                            <option value="active">Aktif</option>
-                            <option value="inactive">Nonaktif</option>
-                        </select>
+                        <ShadcnSelect id="wh_status" bind:value={form.status} options={statusOptions} />
                     </div>
                 </div>
                 <Dialog.Footer>

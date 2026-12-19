@@ -5,6 +5,7 @@
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
+    import { Checkbox } from '@/components/ui/checkbox';
 
     const playground = $derived((page.props as any).playground ?? { name: 'Playground Arena', logo_url: '/images/playground-logo.jpg' });
 
@@ -80,14 +81,9 @@
                         />
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <input
-                            id="remember"
-                            type="checkbox"
-                            bind:checked={form.remember}
-                            class="size-4 rounded border-input accent-primary"
-                        />
-                        <Label for="remember" class="text-sm font-normal">Ingat sesi di perangkat ini</Label>
+                    <div class="flex items-center gap-2.5">
+                        <Checkbox id="remember" bind:checked={form.remember} />
+                        <Label for="remember" class="cursor-pointer text-sm font-normal">Ingat sesi di perangkat ini</Label>
                     </div>
 
                     <Button type="submit" disabled={form.processing} class="min-h-[44px] w-full text-sm font-semibold">

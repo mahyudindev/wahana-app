@@ -2,6 +2,7 @@
     import { page, router, useForm } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Dialog from '@/components/ui/dialog';
@@ -23,6 +24,21 @@
     let search = $state(filters.search);
     let type = $state(filters.type);
     let refundTarget = $state<any>(null);
+
+    const txTypeOptions = [
+        { value: '', label: 'Semua Tipe' },
+        { value: 'PLAY_CHARGE', label: 'Main Wahana' },
+        { value: 'TOPUP', label: 'Top-Up Saldo' },
+        { value: 'CARD_ISSUANCE', label: 'Biaya Kartu Baru' },
+        { value: 'CARD_REPLACEMENT', label: 'Ganti Kartu Hilang' },
+        { value: 'REFUND', label: 'Refund' },
+        { value: 'REVERSAL', label: 'Reversal' },
+    ];
+
+    const refundTypeOptions = [
+        { value: 'REFUND', label: 'Refund (Pengembalian Dana)' },
+        { value: 'REVERSAL', label: 'Reversal (Pembatalan Kesalahan Tap)' },
+    ];
 
     const refundForm = useForm({
         reason: '',
@@ -67,15 +83,7 @@
                 </div>
                 <div class="space-y-1.5">
                     <Label for="tx_type">Tipe Transaksi</Label>
-                    <select id="tx_type" bind:value={type} onchange={() => runFilter()} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="">Semua Tipe</option>
-                        <option value="PLAY_CHARGE">Main Wahana</option>
-                        <option value="TOPUP">Top-Up Saldo</option>
-                        <option value="CARD_ISSUANCE">Biaya Kartu Baru</option>
-                        <option value="CARD_REPLACEMENT">Ganti Kartu Hilang</option>
-                        <option value="REFUND">Refund</option>
-                        <option value="REVERSAL">Reversal</option>
-                    </select>
+                    <ShadcnSelect id="tx_type" bind:value={type} options={txTypeOptions} onValueChange={() => runFilter()} />
                 </div>
                 <Button type="submit" class="min-h-[44px]">Filter Transaksi</Button>
             </form>
@@ -161,10 +169,7 @@
             <form onsubmit={submitRefund} class="space-y-4">
                 <div class="space-y-1.5">
                     <Label for="ref_type">Jenis Koreksi</Label>
-                    <select id="ref_type" bind:value={refundForm.refund_type} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="REFUND">Refund (Pengembalian Dana)</option>
-                        <option value="REVERSAL">Reversal (Pembatalan Kesalahan Tap)</option>
-                    </select>
+                    <ShadcnSelect id="ref_type" bind:value={refundForm.refund_type} options={refundTypeOptions} />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="ref_reason">Alasan Refund (Wajib)</Label>

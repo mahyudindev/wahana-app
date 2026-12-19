@@ -1,6 +1,7 @@
 <script lang="ts">
     import { useForm } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Tabs from '@/components/ui/tabs';
@@ -9,6 +10,7 @@
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
     import { Textarea } from '@/components/ui/textarea';
+    import { Switch } from '@/components/ui/switch';
 
     let {
         settings,
@@ -35,6 +37,21 @@
         auto_print_receipt: Boolean(settings.auto_print_receipt ?? true),
         receipt_copies: String(settings.receipt_copies ?? 1),
     });
+
+    const printerModeOptions = [
+        { value: 'bluetooth', label: 'Bluetooth Thermal ESC/POS' },
+        { value: 'mpos332', label: 'Built-in Blueprint mPOS332' },
+        { value: 'none', label: 'Nonaktif / Preview Saja' },
+    ];
+    const paperWidthOptions = [
+        { value: '58', label: '58 mm (32 Karakter)' },
+        { value: '80', label: '80 mm (48 Karakter)' },
+    ];
+    const copiesOptions = [
+        { value: '1', label: '1 Lembar' },
+        { value: '2', label: '2 Lembar' },
+        { value: '3', label: '3 Lembar' },
+    ];
 
     function submit(e: SubmitEvent): void {
         e.preventDefault();
@@ -106,26 +123,27 @@
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div class="space-y-1.5">
                                 <Label for="set_printer_mode">Mode Default Printer Thermal POS</Label>
-                                <select id="set_printer_mode" bind:value={form.default_printer_mode} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="bluetooth">Bluetooth Thermal ESC/POS</option>
-                                    <option value="mpos332">Built-in Blueprint mPOS332</option>
-                                    <option value="none">Nonaktif / Preview Saja</option>
-                                </select>
+                                <ShadcnSelect
+                                    id="set_printer_mode"
+                                    bind:value={form.default_printer_mode}
+                                    options={printerModeOptions}
+                                />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="set_paper_width">Lebar Kertas Thermal</Label>
-                                <select id="set_paper_width" bind:value={form.receipt_paper_width} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="58">58 mm (32 Karakter)</option>
-                                    <option value="80">80 mm (48 Karakter)</option>
-                                </select>
+                                <ShadcnSelect
+                                    id="set_paper_width"
+                                    bind:value={form.receipt_paper_width}
+                                    options={paperWidthOptions}
+                                />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="set_copies">Jumlah Salinan Struk</Label>
-                                <select id="set_copies" bind:value={form.receipt_copies} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                    <option value="1">1 Lembar</option>
-                                    <option value="2">2 Lembar</option>
-                                    <option value="3">3 Lembar</option>
-                                </select>
+                                <ShadcnSelect
+                                    id="set_copies"
+                                    bind:value={form.receipt_copies}
+                                    options={copiesOptions}
+                                />
                             </div>
                         </div>
 
@@ -134,24 +152,20 @@
                             <Textarea id="set_footer" rows={2} required bind:value={form.receipt_footer} />
                         </div>
 
-                        <div class="flex flex-col gap-3 sm:flex-row sm:gap-6">
-                            <div class="flex items-center gap-2">
-                                <input
-                                    id="set_noncash"
-                                    type="checkbox"
-                                    bind:checked={form.allow_manual_noncash_topup}
-                                    class="size-4 rounded border-input accent-primary"
-                                />
-                                <Label for="set_noncash">Izinkan pencatatan top-up non-tunai manual di kasir</Label>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div class="flex items-center justify-between gap-4 rounded-lg border border-border p-3.5">
+                                <div class="space-y-0.5">
+                                    <Label for="set_noncash" class="cursor-pointer font-medium">Top-Up Non-Tunai Manual</Label>
+                                    <p class="text-xs text-muted-foreground">Izinkan pencatatan top-up non-tunai manual di kasir</p>
+                                </div>
+                                <Switch id="set_noncash" bind:checked={form.allow_manual_noncash_topup} />
                             </div>
-                            <div class="flex items-center gap-2">
-                                <input
-                                    id="set_autoprint"
-                                    type="checkbox"
-                                    bind:checked={form.auto_print_receipt}
-                                    class="size-4 rounded border-input accent-primary"
-                                />
-                                <Label for="set_autoprint">Cetak struk otomatis setelah transaksi POS berhasil</Label>
+                            <div class="flex items-center justify-between gap-4 rounded-lg border border-border p-3.5">
+                                <div class="space-y-0.5">
+                                    <Label for="set_autoprint" class="cursor-pointer font-medium">Auto-Print Struk POS</Label>
+                                    <p class="text-xs text-muted-foreground">Cetak struk otomatis setelah transaksi POS berhasil</p>
+                                </div>
+                                <Switch id="set_autoprint" bind:checked={form.auto_print_receipt} />
                             </div>
                         </div>
 

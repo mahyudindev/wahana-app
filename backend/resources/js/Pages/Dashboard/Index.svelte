@@ -4,6 +4,7 @@
     import StatCard from '@/components/StatCard.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
     import SvgBarChart from '@/components/SvgBarChart.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import { Button } from '@/components/ui/button';
@@ -68,6 +69,19 @@
         return params.toString();
     });
 
+    const periodOptions = [
+        { value: 'today', label: 'Hari Ini' },
+        { value: 'yesterday', label: 'Kemarin' },
+        { value: 'this_week', label: 'Minggu Ini' },
+        { value: 'this_month', label: 'Bulan Ini' },
+        { value: 'custom', label: 'Rentang Kustom' },
+    ];
+
+    const deviceOptions = $derived([
+        { value: '', label: 'Semua Terminal' },
+        ...devices.map((dev) => ({ value: dev.id, label: `${dev.device_code} - ${dev.name}` })),
+    ]);
+
     const chartItems = $derived(
         dailySeries.map((d) => ({
             label: d.date,
@@ -85,18 +99,13 @@
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
                     <div class="space-y-1.5">
                         <Label for="dash-period">Periode</Label>
-                        <select
+                        <ShadcnSelect
                             id="dash-period"
                             bind:value={period}
-                            onchange={applyFilters}
-                            class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-40"
-                        >
-                            <option value="today">Hari Ini</option>
-                            <option value="yesterday">Kemarin</option>
-                            <option value="this_week">Minggu Ini</option>
-                            <option value="this_month">Bulan Ini</option>
-                            <option value="custom">Rentang Kustom</option>
-                        </select>
+                            options={periodOptions}
+                            onValueChange={applyFilters}
+                            class="sm:w-44"
+                        />
                     </div>
 
                     {#if period === 'custom'}
@@ -112,17 +121,13 @@
 
                     <div class="space-y-1.5">
                         <Label for="dash-device">Terminal POS</Label>
-                        <select
+                        <ShadcnSelect
                             id="dash-device"
                             bind:value={deviceId}
-                            onchange={applyFilters}
-                            class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-48"
-                        >
-                            <option value="">Semua Terminal</option>
-                            {#each devices as dev}
-                                <option value={dev.id}>{dev.device_code} - {dev.name}</option>
-                            {/each}
-                        </select>
+                            options={deviceOptions}
+                            onValueChange={applyFilters}
+                            class="sm:w-52"
+                        />
                     </div>
 
                     {#if period === 'custom'}

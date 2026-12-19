@@ -4,6 +4,7 @@
     import StatCard from '@/components/StatCard.svelte';
     import SvgBarChart from '@/components/SvgBarChart.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Tabs from '@/components/ui/tabs';
@@ -47,6 +48,26 @@
     let staffId = $state(filters.actor_user_id ?? '');
     let wahanaId = $state(filters.wahana_id ?? '');
 
+    const periodOptions = [
+        { value: 'today', label: 'Hari Ini' },
+        { value: 'yesterday', label: 'Kemarin' },
+        { value: 'this_week', label: 'Minggu Ini' },
+        { value: 'this_month', label: 'Bulan Ini' },
+        { value: 'custom', label: 'Kustom' },
+    ];
+    const deviceOptions = $derived([
+        { value: '', label: 'Semua Terminal' },
+        ...devices.map((d) => ({ value: d.id, label: `${d.device_code} - ${d.name}` })),
+    ]);
+    const staffOptions = $derived([
+        { value: '', label: 'Semua Staf' },
+        ...staffList.map((st) => ({ value: st.id, label: st.name })),
+    ]);
+    const wahanaOptions = $derived([
+        { value: '', label: 'Semua Wahana' },
+        ...wahanaList.map((w) => ({ value: w.id, label: w.name })),
+    ]);
+
     function applyFilters(): void {
         router.get('/reports', {
             period,
@@ -73,16 +94,10 @@
 <AppShell title="Laporan Keuangan & Analitik" subtitle="Pemisahan eksplisit antara Top-Up Liability, Play Revenue, dan Biaya Kartu">
     <Card.Root>
         <Card.Content class="p-4 space-y-4">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
                 <div class="space-y-1.5">
                     <Label for="rpt_period">Periode</Label>
-                    <select id="rpt_period" bind:value={period} onchange={applyFilters} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="today">Hari Ini</option>
-                        <option value="yesterday">Kemarin</option>
-                        <option value="this_week">Minggu Ini</option>
-                        <option value="this_month">Bulan Ini</option>
-                        <option value="custom">Kustom</option>
-                    </select>
+                    <ShadcnSelect id="rpt_period" bind:value={period} options={periodOptions} onValueChange={applyFilters} />
                 </div>
                 {#if period === 'custom'}
                     <div class="space-y-1.5">
@@ -96,24 +111,15 @@
                 {/if}
                 <div class="space-y-1.5">
                     <Label for="rpt_device">Terminal POS</Label>
-                    <select id="rpt_device" bind:value={deviceId} onchange={applyFilters} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="">Semua Terminal</option>
-                        {#each devices as d}<option value={d.id}>{d.device_code} - {d.name}</option>{/each}
-                    </select>
+                    <ShadcnSelect id="rpt_device" bind:value={deviceId} options={deviceOptions} onValueChange={applyFilters} />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="rpt_staff">Kasir / Operator</Label>
-                    <select id="rpt_staff" bind:value={staffId} onchange={applyFilters} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="">Semua Staf</option>
-                        {#each staffList as st}<option value={st.id}>{st.name}</option>{/each}
-                    </select>
+                    <ShadcnSelect id="rpt_staff" bind:value={staffId} options={staffOptions} onValueChange={applyFilters} />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="rpt_wahana">Wahana</Label>
-                    <select id="rpt_wahana" bind:value={wahanaId} onchange={applyFilters} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="">Semua Wahana</option>
-                        {#each wahanaList as w}<option value={w.id}>{w.name}</option>{/each}
-                    </select>
+                    <ShadcnSelect id="rpt_wahana" bind:value={wahanaId} options={wahanaOptions} onValueChange={applyFilters} />
                 </div>
             </div>
 
@@ -145,7 +151,7 @@
     </section>
 
     <Tabs.Root value="daily" class="space-y-4">
-        <Tabs.List class="flex h-auto flex-wrap justify-start gap-1">
+        <Tabs.List class="flex h-auto w-full flex-wrap justify-start gap-1.5 sm:w-fit">
             <Tabs.Trigger value="daily" class="min-h-[40px]">Pendapatan Harian</Tabs.Trigger>
             <Tabs.Trigger value="wahana" class="min-h-[40px]">Laporan Wahana</Tabs.Trigger>
             <Tabs.Trigger value="hourly" class="min-h-[40px]">Jam Ramai</Tabs.Trigger>

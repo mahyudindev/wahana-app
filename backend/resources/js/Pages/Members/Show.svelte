@@ -2,6 +2,7 @@
     import { router, useForm } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Dialog from '@/components/ui/dialog';
@@ -28,6 +29,16 @@
     let editOpen = $state(false);
     let blockTarget = $state<any>(null);
     let replaceTarget = $state<any>(null);
+
+    const blockStatusOptions = [
+        { value: 'lost', label: 'Hilang (Lost)' },
+        { value: 'blocked', label: 'Diblokir (Blocked)' },
+    ];
+
+    const replacePaymentOptions = [
+        { value: 'cash', label: 'Tunai di Kasir' },
+        { value: 'noncash', label: 'Non-Tunai' },
+    ];
 
     const editForm = useForm({
         full_name: member.full_name,
@@ -265,10 +276,7 @@
             <form onsubmit={submitBlock} class="space-y-4">
                 <div class="space-y-1.5">
                     <Label for="block_status">Status Kartu</Label>
-                    <select id="block_status" bind:value={blockForm.status} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="lost">Hilang (Lost)</option>
-                        <option value="blocked">Diblokir (Blocked)</option>
-                    </select>
+                    <ShadcnSelect id="block_status" bind:value={blockForm.status} options={blockStatusOptions} />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="block_reason">Alasan</Label>
@@ -305,10 +313,7 @@
                 {#if cardReplacementFee > 0}
                     <div class="space-y-1.5">
                         <Label for="replace_pay">Pembayaran Biaya Ganti Kartu</Label>
-                        <select id="replace_pay" bind:value={replaceForm.payment_method} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                            <option value="cash">Tunai di Kasir</option>
-                            <option value="noncash">Non-Tunai</option>
-                        </select>
+                        <ShadcnSelect id="replace_pay" bind:value={replaceForm.payment_method} options={replacePaymentOptions} />
                     </div>
                 {/if}
                 <Dialog.Footer>

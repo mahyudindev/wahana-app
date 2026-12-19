@@ -1,6 +1,7 @@
 <script lang="ts">
     import { useForm } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
+    import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Dialog from '@/components/ui/dialog';
@@ -21,6 +22,12 @@
 
     let modalOpen = $state(false);
     let editing = $state<any>(null);
+
+    const roleOptions = $derived(roles.map((r) => ({ value: r.value, label: r.label })));
+    const statusOptions = [
+        { value: 'active', label: 'Aktif' },
+        { value: 'inactive', label: 'Nonaktif' },
+    ];
 
     const form = useForm({
         name: '',
@@ -126,19 +133,12 @@
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="space-y-1.5">
                         <Label for="st_role">Peran</Label>
-                        <select id="st_role" bind:value={form.role} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                            {#each roles as r}
-                                <option value={r.value}>{r.label}</option>
-                            {/each}
-                        </select>
+                        <ShadcnSelect id="st_role" bind:value={form.role} options={roleOptions} />
                     </div>
                     {#if editing}
                         <div class="space-y-1.5">
                             <Label for="st_status">Status</Label>
-                            <select id="st_status" bind:value={form.status} class="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-                                <option value="active">Aktif</option>
-                                <option value="inactive">Nonaktif</option>
-                            </select>
+                            <ShadcnSelect id="st_status" bind:value={form.status} options={statusOptions} />
                         </div>
                     {/if}
                 </div>
