@@ -121,18 +121,18 @@
                 {@const visibleItems = group.items.filter((i) => i.show)}
                 {#if visibleItems.length > 0}
                     <Sidebar.Group class="px-2 py-1">
-                        <Sidebar.GroupLabel class="h-6 px-2 text-[11px] font-medium tracking-wide text-[#b8d0ec]">
+                        <Sidebar.GroupLabel class="h-7 px-2 text-xs font-medium tracking-wide text-[#b8d0ec]">
                             {group.title}
                         </Sidebar.GroupLabel>
                         <Sidebar.GroupContent>
-                            <Sidebar.Menu class="gap-0.5">
+                            <Sidebar.Menu class="gap-1">
                                 {#each visibleItems as item}
                                     {@const active = isActive(item.match)}
                                     <Sidebar.MenuItem>
                                         <Sidebar.MenuButton
                                             isActive={active}
                                             tooltipContent={item.label}
-                                            class="h-8 gap-2 rounded-md px-2 text-[13px] font-normal text-[#dce8f7] max-lg:h-9 hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:font-medium data-active:text-white data-active:shadow-xs data-active:hover:bg-sidebar-primary data-active:hover:text-white [&_svg]:size-3.5"
+                                            class="h-8 gap-2.5 rounded-md px-2 text-sm font-medium text-white max-lg:h-9 hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:font-medium data-active:text-white data-active:shadow-xs data-active:hover:bg-sidebar-primary data-active:hover:text-white [&_svg]:size-4"
                                         >
                                             {#snippet child({ props })}
                                                 <a
