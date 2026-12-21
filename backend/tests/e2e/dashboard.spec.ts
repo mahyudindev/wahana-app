@@ -20,7 +20,8 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
         await page.getByLabel('Email Staf').fill('owner@playground.id');
         await page.getByLabel('Kata Sandi').fill('wrong-password');
         await page.getByRole('button', { name: 'Masuk Dashboard' }).click();
-        await expect(page.getByText('Email atau kata sandi tidak sesuai.')).toBeVisible();
+        await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Email atau kata sandi tidak sesuai.' }).first()).toBeVisible();
+        await expect(page.getByRole('main').getByText('Email atau kata sandi tidak sesuai.')).toBeVisible();
 
         await page.getByLabel('Kata Sandi').fill('password123');
         await page.getByRole('button', { name: 'Masuk Dashboard' }).click();

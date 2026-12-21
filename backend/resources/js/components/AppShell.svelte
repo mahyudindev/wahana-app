@@ -7,6 +7,8 @@
     import { Button } from '@/components/ui/button';
     import AppSidebar from '@/components/AppSidebar.svelte';
     import AppTopbar from '@/components/AppTopbar.svelte';
+    import Heading from '@/components/Heading.svelte';
+    import type { BreadcrumbItem } from '@/components/Breadcrumbs.svelte';
     import type { Snippet } from 'svelte';
 
     let {
@@ -26,6 +28,13 @@
 
     const playground = $derived((page.props as any).playground ?? { name: 'Playground Arena', logo_url: '/images/playground-logo.jpg' });
     const flash = $derived((page.props as any).flash ?? {});
+    const currentUrl = $derived(page.url ?? '/dashboard');
+
+    const breadcrumbs = $derived<BreadcrumbItem[]>(
+        currentUrl === '/dashboard' || currentUrl.startsWith('/dashboard?')
+            ? [{ title: 'Dashboard' }]
+            : [{ title: 'Dashboard', href: '/dashboard' }, { title }]
+    );
 
     $effect(() => {
         const f = (page.props as any).flash;
@@ -72,7 +81,7 @@
 </script>
 
 <svelte:head>
-    <title>{title} | {playground.name}</title>
+    <title>{title} - {playground.name}</title>
 </svelte:head>
 
 <a
@@ -93,17 +102,12 @@
 <Sidebar.Provider class="min-h-dvh w-full">
     <AppSidebar />
 
-    <Sidebar.Inset class="min-w-0 w-full flex-1 bg-background text-foreground">
-        <AppTopbar {title} />
+    <Sidebar.Inset class="min-w-0 overflow-x-clip">
+        <AppTopbar {breadcrumbs} />
 
-        <div id="main-content" tabindex="-1" class="w-full flex-1 space-y-6 p-4 sm:p-6">
+        <div id="main-content" tabindex="-1" class="flex w-full flex-1 flex-col gap-4 p-4 sm:p-6">
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div class="min-w-0 space-y-0.5">
-                    <h1 class="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
-                    {#if subtitle}
-                        <p class="text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
-                    {/if}
-                </div>
+                <Heading {title} description={subtitle} />
                 {#if actions}
                     <div class="flex flex-wrap items-center gap-2">
                         {@render actions()}

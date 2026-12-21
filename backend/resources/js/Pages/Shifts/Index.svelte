@@ -96,7 +96,7 @@
                     </div>
                     <div class="rounded-lg border border-border p-3 bg-muted/40">
                         <p class="text-xs text-muted-foreground">Estimasi Kas di Laci</p>
-                        <p class="font-money text-lg font-bold text-teal-700 dark:text-teal-300">
+                        <p class="font-money text-lg font-bold text-teal-700">
                             {formatIdr(myOpenShift.opening_cash + myOpenShift.cash_topup_total + myOpenShift.card_fee_cash_total)}
                         </p>
                     </div>

@@ -94,7 +94,7 @@
         <Card.Root>
             <Card.Header class="pb-2">
                 <Card.Description>Total Kewajiban Saldo Wallet</Card.Description>
-                <Card.Title class="font-money text-2xl text-blue-700 dark:text-blue-300">{formatIdr(summary.total_liability)}</Card.Title>
+                <Card.Title class="font-money text-2xl text-sky-700">{formatIdr(summary.total_liability)}</Card.Title>
             </Card.Header>
             <Card.Content class="text-xs text-muted-foreground">Total {formatNumber(summary.total_wallets)} wallet member</Card.Content>
         </Card.Root>
@@ -110,7 +110,7 @@
                 {#if !myOpenShift}
                     <Button variant="outline" href="/shifts" class="min-h-[44px]">Buka Shift Sekarang</Button>
                 {:else}
-                    <span class="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Siap memproses top-up</span>
+                    <span class="text-xs text-emerald-700 font-medium">Siap memproses top-up</span>
                 {/if}
             </Card.Content>
         </Card.Root>
@@ -140,7 +140,7 @@
             </Card.Header>
             <Card.Content>
                 {#if !myOpenShift}
-                    <Alert.Root class="mb-4 border-amber-500 bg-amber-50 text-slate-950 dark:bg-amber-950/60 dark:text-amber-100">
+                    <Alert.Root class="mb-4 border-amber-500/60 bg-amber-50 text-slate-950">
                         <Alert.Title>Shift Wajib Dibuka</Alert.Title>
                         <Alert.Description>Anda perlu membuka shift kasir terlebih dahulu sebelum memproses top-up.</Alert.Description>
                     </Alert.Root>
@@ -219,7 +219,7 @@
                                         <Table.Cell class="font-money text-xs">{l.transaction_number}</Table.Cell>
                                         <Table.Cell>{l.member_name}</Table.Cell>
                                         <Table.Cell><Badge variant="secondary">{l.entry_type}</Badge></Table.Cell>
-                                        <Table.Cell class="font-money text-right font-semibold {l.signed_amount >= 0 ? 'text-teal-700 dark:text-teal-300' : 'text-red-700 dark:text-red-300'}">
+                                        <Table.Cell class="font-money text-right font-semibold {l.signed_amount >= 0 ? 'text-teal-700' : 'text-red-700'}">
                                             {l.signed_amount >= 0 ? '+' : ''}{formatIdr(l.signed_amount)}
                                         </Table.Cell>
                                         <Table.Cell class="font-money text-right font-semibold">{formatIdr(l.balance_after)}</Table.Cell>

@@ -113,7 +113,7 @@
         <Card.Root>
             <Card.Header class="pb-2">
                 <Card.Description>Saldo Wallet Server (Utuh Saat Ganti Kartu)</Card.Description>
-                <Card.Title class="font-money text-2xl text-teal-700 dark:text-teal-300">{formatIdr(wallet?.balance ?? 0)}</Card.Title>
+                <Card.Title class="font-money text-2xl text-teal-700">{formatIdr(wallet?.balance ?? 0)}</Card.Title>
             </Card.Header>
             <Card.Content class="text-xs text-muted-foreground">
                 Status Wallet: {wallet?.status ?? 'active'} | Seq #{wallet?.last_sequence_no ?? 0}
@@ -225,7 +225,7 @@
                                     <Table.Cell class="font-money text-xs">{e.sequence_no}</Table.Cell>
                                     <Table.Cell class="font-money text-xs">{e.transaction_number}</Table.Cell>
                                     <Table.Cell><Badge variant="secondary">{e.entry_type}</Badge></Table.Cell>
-                                    <Table.Cell class="font-money text-right font-semibold {e.signed_amount >= 0 ? 'text-teal-700 dark:text-teal-300' : 'text-red-700 dark:text-red-300'}">
+                                    <Table.Cell class="font-money text-right font-semibold {e.signed_amount >= 0 ? 'text-teal-700' : 'text-red-700'}">
                                         {e.signed_amount >= 0 ? '+' : ''}{formatIdr(e.signed_amount)}
                                     </Table.Cell>
                                     <Table.Cell class="font-money text-right font-semibold">{formatIdr(e.balance_after)}</Table.Cell>

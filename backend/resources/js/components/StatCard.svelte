@@ -25,21 +25,21 @@
             case 'warning':
                 return 'text-amber-700';
             case 'danger':
-                return 'text-rose-700';
+                return 'text-destructive';
             default:
                 return 'text-foreground';
         }
     });
 </script>
 
-<Card.Root class="border-border bg-card shadow-none">
+<Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
     <Card.Content class="p-4 sm:p-5">
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1 space-y-1.5">
                 <p class="text-xs font-medium text-muted-foreground">
                     {label}
                 </p>
-                <p class="font-money text-2xl font-bold tracking-tight sm:text-3xl {toneAccent}">
+                <p class="font-money text-2xl font-semibold tracking-tight sm:text-3xl {toneAccent}">
                     {value}
                 </p>
                 {#if hint}
@@ -47,7 +47,7 @@
                 {/if}
             </div>
             {#if icon}
-                <div class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50" aria-hidden="true">
+                <div class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-foreground" aria-hidden="true">
                     {@render icon()}
                 </div>
             {/if}

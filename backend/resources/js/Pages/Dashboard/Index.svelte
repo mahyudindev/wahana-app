@@ -3,6 +3,7 @@
     import AppShell from '@/components/AppShell.svelte';
     import StatCard from '@/components/StatCard.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import Heading from '@/components/Heading.svelte';
     import SvgBarChart from '@/components/SvgBarChart.svelte';
     import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import ShadcnDatePicker from '@/components/ShadcnDatePicker.svelte';
@@ -126,7 +127,7 @@
             <span>Export Excel</span>
         </Button>
 
-        <Button href={myOpenShift ? '/wallet' : '/shifts'} class="min-h-[44px] gap-1.5 bg-violet-600 text-white hover:bg-violet-700">
+        <Button href={myOpenShift ? '/wallet' : '/shifts'} class="min-h-[44px] gap-1.5">
             <Plus class="size-4" aria-hidden="true" />
             <span>{myOpenShift ? 'Top-Up / Kasir' : 'Buka Shift Kasir'}</span>
         </Button>
@@ -163,49 +164,49 @@
     <!-- Row 2: Stacked Telemetry Metrics (Left) + Vertical Column Chart (Right) -->
     <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div class="flex flex-col gap-4 lg:col-span-4">
-            <Card.Root class="border-border bg-card shadow-none">
+            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
                 <Card.Content class="flex items-center justify-between gap-4 p-4 sm:p-5">
                     <div class="min-w-0 space-y-1">
                         <p class="text-xs font-medium text-muted-foreground">Total Transaksi &amp; Main</p>
-                        <p class="font-money text-2xl font-bold tracking-tight text-foreground">{formatNumber(overview.tx_count)}</p>
+                        <p class="font-money text-2xl font-semibold tracking-tight text-foreground">{formatNumber(overview.tx_count)}</p>
                         <p class="font-money text-xs text-muted-foreground">
                             {formatNumber(overview.play_count)} main | Avg {formatIdr(overview.average_play_value)}
                         </p>
                     </div>
-                    <Activity class="size-5 shrink-0 text-violet-500" aria-hidden="true" />
+                    <Activity class="size-5 shrink-0 text-(--chart-1)" aria-hidden="true" />
                 </Card.Content>
             </Card.Root>
 
-            <Card.Root class="border-border bg-card shadow-none">
+            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
                 <Card.Content class="flex items-center justify-between gap-4 p-4 sm:p-5">
                     <div class="min-w-0 space-y-1">
                         <p class="text-xs font-medium text-muted-foreground">Kas Tunai Kasir</p>
-                        <p class="font-money text-2xl font-bold tracking-tight text-foreground">{formatIdr(overview.cash_collected)}</p>
+                        <p class="font-money text-2xl font-semibold tracking-tight text-foreground">{formatIdr(overview.cash_collected)}</p>
                         <p class="font-money text-xs text-muted-foreground">
                             Non-tunai {formatIdr(overview.noncash_collected)}
                         </p>
                     </div>
-                    <ArrowUpDown class="size-5 shrink-0 text-sky-500" aria-hidden="true" />
+                    <ArrowUpDown class="size-5 shrink-0 text-(--chart-3)" aria-hidden="true" />
                 </Card.Content>
             </Card.Root>
 
-            <Card.Root class="border-border bg-card shadow-none">
+            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
                 <Card.Content class="flex items-center justify-between gap-4 p-4 sm:p-5">
                     <div class="min-w-0 space-y-1">
                         <p class="text-xs font-medium text-muted-foreground">Terminal POS &amp; Wallet</p>
-                        <p class="font-money text-2xl font-bold tracking-tight text-foreground">
+                        <p class="font-money text-2xl font-semibold tracking-tight text-foreground">
                             {activeDevicesCount} / {devices.length} Aktif
                         </p>
                         <p class="font-money text-xs text-muted-foreground">
                             {formatNumber(overview.funded_wallets)} wallet terisi | {formatNumber(overview.new_members)} baru
                         </p>
                     </div>
-                    <Wifi class="size-5 shrink-0 text-emerald-500" aria-hidden="true" />
+                    <Wifi class="size-5 shrink-0 text-(--chart-2)" aria-hidden="true" />
                 </Card.Content>
             </Card.Root>
         </div>
 
-        <Card.Root class="border-border bg-card shadow-none lg:col-span-8">
+        <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0 lg:col-span-8">
             <Card.Header class="flex flex-row items-start justify-between gap-2 pb-3">
                 <div class="space-y-0.5">
                     <Card.Title class="text-sm font-semibold">Tren Pendapatan Bermain vs Volume Top-Up</Card.Title>
@@ -213,7 +214,7 @@
                         Pendapatan bermain diakui saat tap wahana; top-up dicatat sebagai kewajiban wallet.
                     </Card.Description>
                 </div>
-                <Button variant="link" size="sm" href="/reports" class="h-auto shrink-0 p-0 text-xs text-violet-700">
+                <Button variant="link" size="sm" href="/reports" class="h-auto shrink-0 p-0 text-xs">
                     Lihat Laporan
                 </Button>
             </Card.Header>
@@ -231,7 +232,7 @@
     <!-- Row 3: Wahana Performance & Open Shifts -->
     <section class="space-y-3">
         <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-semibold tracking-tight text-foreground">Kinerja Wahana &amp; Shift Aktif</h2>
+            <Heading variant="small" title="Kinerja Wahana & Shift Aktif" />
             <div class="flex items-center gap-4">
                 <Button variant="link" size="sm" href="/wahana" class="h-auto p-0 text-xs text-muted-foreground hover:text-foreground">
                     Kelola Wahana
@@ -243,7 +244,7 @@
         </div>
 
         <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <Card.Root class="border-border bg-card shadow-none">
+            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
                 <Card.Header class="pb-3">
                     <Card.Title class="text-sm font-semibold">Kinerja per Wahana</Card.Title>
                     <Card.Description class="text-xs">Berdasarkan transaksi bermain pada periode terpilih</Card.Description>
@@ -275,7 +276,7 @@
                 </Card.Content>
             </Card.Root>
 
-            <Card.Root class="border-border bg-card shadow-none">
+            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
                 <Card.Header class="pb-3">
                     <Card.Title class="text-sm font-semibold">Shift Kasir Aktif</Card.Title>
                     <Card.Description class="text-xs">Kasir yang sedang membuka laci tunai saat ini</Card.Description>
@@ -313,13 +314,13 @@
     <!-- Row 4: Recent Transactions Table -->
     <section class="space-y-3">
         <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-semibold tracking-tight text-foreground">Transaksi Terbaru</h2>
-            <Button variant="link" size="sm" href="/transactions" class="h-auto p-0 text-xs text-violet-700">
+            <Heading variant="small" title="Transaksi Terbaru" />
+            <Button variant="link" size="sm" href="/transactions" class="h-auto p-0 text-xs">
                 Lihat Semua
             </Button>
         </div>
 
-        <Card.Root class="border-border bg-card shadow-none">
+        <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
             <Card.Content class="pt-6">
                 {#if recentTransactions.length === 0}
                     <EmptyState title="Belum ada transaksi" description="Daftarkan member dan lakukan top-up atau tap wahana untuk melihat riwayat transaksi." />

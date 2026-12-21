@@ -2,6 +2,7 @@
     import { useForm } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
     import ShadcnSelect from '@/components/ShadcnSelect.svelte';
+    import PasswordInput from '@/components/PasswordInput.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
     import * as Dialog from '@/components/ui/dialog';
@@ -127,7 +128,7 @@
                     </div>
                     <div class="space-y-1.5">
                         <Label for="st_pass">Kata Sandi (Min. 8 Karakter)</Label>
-                        <Input id="st_pass" type="password" required minlength={8} bind:value={form.password} class="min-h-[44px]" />
+                        <PasswordInput id="st_pass" required minlength={8} bind:value={form.password} class="min-h-[44px]" />
                     </div>
                 {/if}
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

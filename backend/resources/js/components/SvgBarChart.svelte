@@ -48,12 +48,12 @@
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-4 font-medium text-muted-foreground">
             <span class="inline-flex items-center gap-1.5">
-                <span class="inline-block size-2.5 rounded-xs bg-violet-600" aria-hidden="true"></span>
+                <span class="inline-block size-2.5 rounded-xs bg-(--chart-1)" aria-hidden="true"></span>
                 {primaryLabel}
             </span>
             {#if secondaryLabel}
                 <span class="inline-flex items-center gap-1.5">
-                    <span class="inline-block size-2.5 rounded-xs bg-emerald-600" aria-hidden="true"></span>
+                    <span class="inline-block size-2.5 rounded-xs bg-(--chart-2)" aria-hidden="true"></span>
                     {secondaryLabel}
                 </span>
             {/if}
@@ -64,10 +64,10 @@
     </div>
 
     {#if items.length === 0}
-        <div class="rounded-lg border border-border bg-zinc-50/70 p-4">
+        <div class="rounded-lg border border-sidebar-border/70 bg-muted/30 p-4">
             <div class="flex h-44 items-end gap-1.5">
                 {#each Array.from({ length: minSlots }) as _}
-                    <div class="h-full flex-1 rounded-xs bg-zinc-200/70"></div>
+                    <div class="h-full flex-1 rounded-xs bg-muted"></div>
                 {/each}
             </div>
             <p class="mt-3 text-center text-xs text-muted-foreground">
@@ -76,11 +76,11 @@
         </div>
     {:else}
         <Tooltip.Provider delayDuration={0}>
-            <div class="rounded-lg border border-border bg-zinc-50/70 p-3 sm:p-4" role="img" aria-label={title}>
+            <div class="rounded-lg border border-sidebar-border/70 bg-muted/30 p-3 sm:p-4" role="img" aria-label={title}>
                 <div class="flex h-48 items-end gap-1 sm:gap-1.5">
                     {#each paddedSlots as slot}
                         {#if slot === null}
-                            <div class="h-full flex-1 rounded-xs bg-zinc-200/60"></div>
+                            <div class="h-full flex-1 rounded-xs bg-muted"></div>
                         {:else}
                             {@const pHeight = slot.primary > 0 ? Math.max(4, Math.round((slot.primary / maxVal) * 100)) : 0}
                             {@const sHeight = slot.secondary && slot.secondary > 0 ? Math.max(4, Math.round((slot.secondary / maxVal) * 100)) : 0}
@@ -89,17 +89,17 @@
                                     {#snippet child({ props })}
                                         <button
                                             type="button"
-                                            class="group flex h-full flex-1 items-end gap-0.5 rounded-xs bg-zinc-200/60 p-0.5 transition-colors hover:bg-zinc-200"
+                                            class="group flex h-full flex-1 items-end gap-0.5 rounded-xs bg-muted p-0.5 transition-colors hover:bg-accent"
                                             aria-label={`${slot.label}: ${formatIdr(slot.primary)}`}
                                             {...props}
                                         >
                                             <span
-                                                class="w-full rounded-xs bg-violet-600 transition-all"
+                                                class="w-full rounded-xs bg-(--chart-1) transition-all"
                                                 style="height: {pHeight}%"
                                             ></span>
                                             {#if secondaryLabel && slot.secondary !== undefined}
                                                 <span
-                                                    class="w-full rounded-xs bg-emerald-600 transition-all"
+                                                    class="w-full rounded-xs bg-(--chart-2) transition-all"
                                                     style="height: {sHeight}%"
                                                 ></span>
                                             {/if}

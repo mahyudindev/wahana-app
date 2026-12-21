@@ -148,7 +148,7 @@
                             </div>
                             <p class="text-base font-semibold text-foreground">{m.full_name}</p>
                             <p class="text-xs text-muted-foreground">HP: {m.phone_number} | UID: <span class="font-money">{m.active_card_uid ?? 'Tidak ada kartu aktif'}</span></p>
-                            <p class="font-money text-sm font-bold text-teal-700 dark:text-teal-300">Saldo: {formatIdr(m.balance)}</p>
+                            <p class="font-money text-sm font-bold text-teal-700">Saldo: {formatIdr(m.balance)}</p>
                         </a>
                     {/each}
                 </div>

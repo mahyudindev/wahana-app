@@ -2,11 +2,13 @@
     import { page, useForm } from '@inertiajs/svelte';
     import { toast } from 'svelte-sonner';
     import { Toaster } from '@/components/ui/sonner';
-    import * as Card from '@/components/ui/card';
     import { Button } from '@/components/ui/button';
+    import { Checkbox } from '@/components/ui/checkbox';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
-    import { Checkbox } from '@/components/ui/checkbox';
+    import { Spinner } from '@/components/ui/spinner';
+    import PasswordInput from '@/components/PasswordInput.svelte';
+    import InputError from '@/components/InputError.svelte';
 
     const playground = $derived((page.props as any).playground ?? { name: 'Playground Arena', logo_url: '/images/playground-logo.jpg' });
 
@@ -31,7 +33,7 @@
 </script>
 
 <svelte:head>
-    <title>Masuk | {playground.name}</title>
+    <title>Masuk - {playground.name}</title>
 </svelte:head>
 
 <Toaster
@@ -42,65 +44,73 @@
     duration={6000}
 />
 
-<div class="flex min-h-dvh flex-col items-center justify-center bg-zinc-50 px-4 py-10">
-    <main class="w-full max-w-md space-y-6">
-        <div class="flex flex-col items-center text-center">
-            <img
-                src={playground.logo_url}
-                alt={playground.name}
-                width="96"
-                height="96"
-                fetchpriority="high"
-                class="size-24 rounded-2xl border border-border object-cover shadow-sm"
-            />
-            <h1 class="mt-4 text-2xl font-bold tracking-tight text-foreground">{playground.name}</h1>
-            <p class="mt-1 text-sm text-muted-foreground">Masuk ke Dashboard Owner, Admin &amp; Kasir</p>
+<div class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
+    <main class="w-full max-w-sm">
+        <div class="flex flex-col gap-8">
+            <div class="flex flex-col items-center gap-4">
+                <div class="flex size-12 items-center justify-center overflow-hidden rounded-xl border border-border shadow-xs">
+                    <img
+                        src={playground.logo_url}
+                        alt={playground.name}
+                        width="48"
+                        height="48"
+                        fetchpriority="high"
+                        class="size-12 object-cover"
+                    />
+                </div>
+                <div class="space-y-1.5 text-center">
+                    <h1 class="text-xl font-medium tracking-tight text-foreground">Masuk ke {playground.name}</h1>
+                    <p class="text-center text-sm text-muted-foreground">
+                        Masukkan email dan kata sandi akun staf Anda
+                    </p>
+                </div>
+            </div>
+
+            <form onsubmit={submit} class="flex flex-col gap-5">
+                <div class="grid gap-2">
+                    <Label for="email">Email Staf</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        name="email"
+                        autocomplete="email"
+                        required
+                        placeholder="nama@playground.id"
+                        aria-invalid={!!form.errors.email}
+                        bind:value={form.email}
+                        class="min-h-[40px]"
+                    />
+                    <InputError message={form.errors.email} />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="password">Kata Sandi</Label>
+                    <PasswordInput
+                        id="password"
+                        name="password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Masukkan kata sandi"
+                        bind:value={form.password}
+                        class="min-h-[40px]"
+                    />
+                    <InputError message={form.errors.password} />
+                </div>
+
+                <div class="flex items-center space-x-2.5">
+                    <Checkbox id="remember" bind:checked={form.remember} />
+                    <Label for="remember" class="cursor-pointer text-sm font-normal">
+                        Ingat sesi di perangkat ini
+                    </Label>
+                </div>
+
+                <Button type="submit" disabled={form.processing} class="mt-2 min-h-[40px] w-full">
+                    {#if form.processing}
+                        <Spinner class="mr-2" />
+                    {/if}
+                    {form.processing ? 'Memverifikasi...' : 'Masuk Dashboard'}
+                </Button>
+            </form>
         </div>
-
-        <Card.Root class="border-border bg-card shadow-sm">
-            <Card.Header class="pb-4">
-                <Card.Title class="text-lg">Masuk Akun Staf</Card.Title>
-                <Card.Description>Gunakan email dan kata sandi akun Playground Anda.</Card.Description>
-            </Card.Header>
-            <Card.Content>
-                <form onsubmit={submit} class="space-y-4">
-                    <div class="space-y-2">
-                        <Label for="email">Email Staf</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            autocomplete="email"
-                            required
-                            placeholder="nama@playground.id"
-                            aria-invalid={!!form.errors.email}
-                            bind:value={form.email}
-                            class="min-h-[44px]"
-                        />
-                    </div>
-
-                    <div class="space-y-2">
-                        <Label for="password">Kata Sandi</Label>
-                        <Input
-                            id="password"
-                            type="password"
-                            autocomplete="current-password"
-                            required
-                            placeholder="Masukkan kata sandi"
-                            bind:value={form.password}
-                            class="min-h-[44px]"
-                        />
-                    </div>
-
-                    <div class="flex items-center gap-2.5">
-                        <Checkbox id="remember" bind:checked={form.remember} />
-                        <Label for="remember" class="cursor-pointer text-sm font-normal">Ingat sesi di perangkat ini</Label>
-                    </div>
-
-                    <Button type="submit" disabled={form.processing} class="min-h-[44px] w-full text-sm font-semibold">
-                        {form.processing ? 'Memverifikasi...' : 'Masuk Dashboard'}
-                    </Button>
-                </form>
-            </Card.Content>
-        </Card.Root>
     </main>
 </div>
