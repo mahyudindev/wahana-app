@@ -213,7 +213,7 @@
                         Pendapatan bermain diakui saat tap wahana; top-up dicatat sebagai kewajiban wallet.
                     </Card.Description>
                 </div>
-                <Button variant="link" size="sm" href="/reports" class="h-auto shrink-0 p-0 text-xs text-violet-600 dark:text-violet-400">
+                <Button variant="link" size="sm" href="/reports" class="h-auto shrink-0 p-0 text-xs text-violet-700">
                     Lihat Laporan
                 </Button>
             </Card.Header>
@@ -265,7 +265,7 @@
                                             <Badge variant="secondary" class="text-[10px]">{formatNumber(w.guest_count)} pengunjung</Badge>
                                         </div>
                                     </div>
-                                    <p class="font-money shrink-0 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                                    <p class="font-money shrink-0 text-sm font-bold text-emerald-700">
                                         {formatIdr(w.gross_revenue)}
                                     </p>
                                 </div>
@@ -293,7 +293,7 @@
                                 <div class="rounded-lg border border-border bg-muted/15 p-3 space-y-1.5">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="font-money text-xs font-semibold text-foreground">{s.shift_number}</span>
-                                        <Badge variant="outline" class="border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                                        <Badge variant="outline" class="border-emerald-300 bg-emerald-50 text-emerald-700">
                                             Aktif
                                         </Badge>
                                     </div>
@@ -314,7 +314,7 @@
     <section class="space-y-3">
         <div class="flex items-center justify-between gap-2">
             <h2 class="text-base font-semibold tracking-tight text-foreground">Transaksi Terbaru</h2>
-            <Button variant="link" size="sm" href="/transactions" class="h-auto p-0 text-xs text-violet-600 dark:text-violet-400">
+            <Button variant="link" size="sm" href="/transactions" class="h-auto p-0 text-xs text-violet-700">
                 Lihat Semua
             </Button>
         </div>

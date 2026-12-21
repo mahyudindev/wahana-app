@@ -19,13 +19,13 @@
     const toneAccent = $derived.by(() => {
         switch (tone) {
             case 'revenue':
-                return 'text-emerald-600 dark:text-emerald-400';
+                return 'text-emerald-700';
             case 'liability':
-                return 'text-sky-600 dark:text-sky-400';
+                return 'text-sky-700';
             case 'warning':
-                return 'text-amber-600 dark:text-amber-400';
+                return 'text-amber-700';
             case 'danger':
-                return 'text-rose-600 dark:text-rose-400';
+                return 'text-rose-700';
             default:
                 return 'text-foreground';
         }

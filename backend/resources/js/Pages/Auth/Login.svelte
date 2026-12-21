@@ -16,13 +16,6 @@
         remember: false,
     });
 
-    let isDark = $state(false);
-    $effect(() => {
-        if (typeof document !== 'undefined') {
-            isDark = document.documentElement.classList.contains('dark');
-        }
-    });
-
     function submit(e: SubmitEvent): void {
         e.preventDefault();
         form.post('/login', {
@@ -42,14 +35,14 @@
 </svelte:head>
 
 <Toaster
-    theme={isDark ? 'dark' : 'light'}
+    theme="light"
     position="top-right"
     richColors
     closeButton
     duration={6000}
 />
 
-<div class="flex min-h-dvh flex-col items-center justify-center bg-sidebar px-4 py-10">
+<div class="flex min-h-dvh flex-col items-center justify-center bg-zinc-50 px-4 py-10">
     <main class="w-full max-w-md space-y-6">
         <div class="flex flex-col items-center text-center">
             <img
@@ -58,13 +51,13 @@
                 width="96"
                 height="96"
                 fetchpriority="high"
-                class="size-24 rounded-2xl border-2 border-white/15 object-cover shadow-md"
+                class="size-24 rounded-2xl border border-border object-cover shadow-sm"
             />
-            <h1 class="mt-4 text-2xl font-bold tracking-tight text-white">{playground.name}</h1>
-            <p class="mt-1 text-sm text-slate-300">Masuk ke Dashboard Owner, Admin &amp; Kasir</p>
+            <h1 class="mt-4 text-2xl font-bold tracking-tight text-foreground">{playground.name}</h1>
+            <p class="mt-1 text-sm text-muted-foreground">Masuk ke Dashboard Owner, Admin &amp; Kasir</p>
         </div>
 
-        <Card.Root class="border-border bg-card shadow-lg">
+        <Card.Root class="border-border bg-card shadow-sm">
             <Card.Header class="pb-4">
                 <Card.Title class="text-lg">Masuk Akun Staf</Card.Title>
                 <Card.Description>Gunakan email dan kata sandi akun Playground Anda.</Card.Description>

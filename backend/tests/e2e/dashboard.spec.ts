@@ -27,7 +27,7 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
         await page.waitForURL('**/dashboard');
         await expect(page.getByRole('heading', { level: 1 })).toContainText('Ringkasan Operasional');
 
-        // 2. Zero horizontal overflow, full-width layout, & theme toggle persistence
+        // 2. Zero horizontal overflow, full-width layout, & strict Light Mode enforcement
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow).toBeLessThanOrEqual(1);
         if (!isMobile) {
@@ -38,12 +38,10 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
             await page.setViewportSize({ width: 1280, height: 720 });
         }
 
-        const themeBtn = page.getByRole('button', { name: /Aktifkan mode gelap/i });
-        await themeBtn.click();
-        await expect(page.locator('html')).toHaveClass(/dark/);
+        await expect(page.locator('html')).not.toHaveClass(/dark/);
+        await expect(page.getByRole('button', { name: /Aktifkan mode gelap/i })).toHaveCount(0);
+        await page.evaluate(() => localStorage.setItem('playground-theme', 'dark'));
         await page.reload();
-        await expect(page.locator('html')).toHaveClass(/dark/);
-        await page.getByRole('button', { name: /Aktifkan mode terang/i }).click();
         await expect(page.locator('html')).not.toHaveClass(/dark/);
 
         // 3. Responsive Navigation Check (Mobile Sheet Drawer vs Desktop Sidebar)

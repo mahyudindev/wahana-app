@@ -21,23 +21,8 @@
         children: Snippet;
     } = $props();
 
-    let isDark = $state(false);
     let lastFlashKey = '';
     let lastErrorsKey = '';
-
-    $effect(() => {
-        if (typeof document !== 'undefined') {
-            isDark = document.documentElement.classList.contains('dark');
-        }
-    });
-
-    function toggleTheme(): void {
-        isDark = !isDark;
-        document.documentElement.classList.toggle('dark', isDark);
-        try {
-            localStorage.setItem('playground-theme', isDark ? 'dark' : 'light');
-        } catch {}
-    }
 
     const playground = $derived((page.props as any).playground ?? { name: 'Playground Arena', logo_url: '/images/playground-logo.jpg' });
     const flash = $derived((page.props as any).flash ?? {});
@@ -98,7 +83,7 @@
 </a>
 
 <Toaster
-    theme={isDark ? 'dark' : 'light'}
+    theme="light"
     position="top-right"
     richColors
     closeButton
@@ -109,7 +94,7 @@
     <AppSidebar />
 
     <Sidebar.Inset class="min-w-0 w-full flex-1 bg-background text-foreground">
-        <AppTopbar {title} {isDark} onToggleTheme={toggleTheme} />
+        <AppTopbar {title} />
 
         <div id="main-content" tabindex="-1" class="w-full flex-1 space-y-6 p-4 sm:p-6">
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -127,7 +112,7 @@
             </div>
 
             {#if flash.pairing_secret}
-                <Alert.Root class="border-amber-500/60 bg-amber-50 text-slate-950 dark:bg-amber-950/50 dark:text-amber-100">
+                <Alert.Root class="border-amber-500/60 bg-amber-50 text-slate-950">
                     <Alert.Title class="font-bold">Kode Pairing Terminal POS (Tampil 1 Kali)</Alert.Title>
                     <Alert.Description class="mt-1 flex flex-wrap items-center justify-between gap-3">
                         <div class="space-y-1">

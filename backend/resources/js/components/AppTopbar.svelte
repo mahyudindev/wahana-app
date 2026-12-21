@@ -7,17 +7,11 @@
     import Menu from '@lucide/svelte/icons/menu';
     import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
     import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open';
-    import Sun from '@lucide/svelte/icons/sun';
-    import Moon from '@lucide/svelte/icons/moon';
 
     let {
         title,
-        isDark,
-        onToggleTheme,
     }: {
         title: string;
-        isDark: boolean;
-        onToggleTheme: () => void;
     } = $props();
 
     const sidebar = useSidebar();
@@ -63,25 +57,9 @@
 
     <div class="flex shrink-0 items-center gap-2">
         {#if user}
-            <Badge variant="outline" class="hidden sm:inline-flex font-normal text-muted-foreground">
+            <Badge variant="outline" class="font-normal text-muted-foreground">
                 {user.role_label}
             </Badge>
         {/if}
-        <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            class="min-h-[44px] min-w-[44px] gap-2 px-3"
-            onclick={onToggleTheme}
-            aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-        >
-            {#if isDark}
-                <Sun class="size-4" aria-hidden="true" />
-                <span class="hidden text-xs md:inline">Terang</span>
-            {:else}
-                <Moon class="size-4" aria-hidden="true" />
-                <span class="hidden text-xs md:inline">Gelap</span>
-            {/if}
-        </Button>
     </div>
 </header>

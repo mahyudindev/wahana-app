@@ -90,7 +90,7 @@
     <Sidebar.Header class="border-b border-sidebar-border px-2 py-3">
         <Sidebar.Menu>
             <Sidebar.MenuItem>
-                <Sidebar.MenuButton size="lg" tooltipContent={playground.name} class="hover:bg-sidebar-accent">
+                <Sidebar.MenuButton size="lg" tooltipContent={playground.name} class="hover:bg-zinc-200/60">
                     {#snippet child({ props })}
                         <a href="/dashboard" onclick={closeMobile} {...props}>
                             <img
@@ -98,11 +98,11 @@
                                 alt={playground.name}
                                 width="36"
                                 height="36"
-                                class="size-8 shrink-0 rounded-md border border-white/10 object-cover"
+                                class="size-8 shrink-0 rounded-md border border-border object-cover"
                             />
                             <div class="grid flex-1 text-left text-sm leading-tight">
-                                <span class="truncate font-bold text-white">{playground.name}</span>
-                                <span class="truncate text-xs text-zinc-400">Cashless Platform</span>
+                                <span class="truncate font-bold text-foreground">{playground.name}</span>
+                                <span class="truncate text-xs text-muted-foreground">Cashless Platform</span>
                             </div>
                         </a>
                     {/snippet}
@@ -117,7 +117,7 @@
                 {@const visibleItems = group.items.filter((i) => i.show)}
                 {#if visibleItems.length > 0}
                     <Sidebar.Group>
-                        <Sidebar.GroupLabel class="text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
+                        <Sidebar.GroupLabel class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                             {group.title}
                         </Sidebar.GroupLabel>
                         <Sidebar.GroupContent>
@@ -128,7 +128,7 @@
                                         <Sidebar.MenuButton
                                             isActive={active}
                                             tooltipContent={item.label}
-                                            class="min-h-[40px] rounded-md border border-transparent px-2.5 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 data-[active=true]:border-violet-500/30 data-[active=true]:bg-violet-500/15 data-[active=true]:font-medium data-[active=true]:text-white"
+                                            class="min-h-[40px] rounded-md border border-transparent px-2.5 text-muted-foreground hover:bg-zinc-200/60 hover:text-foreground data-[active=true]:border-border data-[active=true]:bg-white data-[active=true]:font-semibold data-[active=true]:text-foreground data-[active=true]:shadow-2xs data-[active=true]:[&_svg]:text-violet-700"
                                         >
                                             {#snippet child({ props })}
                                                 <a
@@ -154,9 +154,9 @@
 
     <Sidebar.Footer class="space-y-2 border-t border-sidebar-border p-2">
         {#if sidebar.open || sidebar.isMobile}
-            <div class="flex items-center justify-between rounded-md border border-zinc-800 bg-zinc-900/60 px-2.5 py-2">
-                <span class="text-xs font-medium text-zinc-300">Cashless POS</span>
-                <Badge variant="outline" class="border-violet-500/40 bg-violet-500/15 text-[10px] font-semibold text-violet-300">
+            <div class="flex items-center justify-between rounded-md border border-border bg-white px-2.5 py-2">
+                <span class="text-xs font-medium text-foreground">Cashless POS</span>
+                <Badge variant="outline" class="border-emerald-300 bg-emerald-50 text-[10px] font-semibold text-emerald-700">
                     LIVE
                 </Badge>
             </div>
@@ -170,19 +170,19 @@
                             <Sidebar.MenuButton
                                 size="lg"
                                 tooltipContent={user?.name ?? 'Akun'}
-                                class="hover:bg-zinc-900 data-[state=open]:bg-zinc-900"
+                                class="hover:bg-zinc-200/60 data-[state=open]:bg-zinc-200/60"
                                 {...props}
                             >
                                 <Avatar.Root size="sm" class="rounded-md">
-                                    <Avatar.Fallback class="rounded-md bg-zinc-800 text-xs font-semibold text-zinc-100">
+                                    <Avatar.Fallback class="rounded-md bg-zinc-200 text-xs font-semibold text-zinc-900">
                                         {initials}
                                     </Avatar.Fallback>
                                 </Avatar.Root>
                                 <div class="grid flex-1 text-left text-xs leading-tight">
-                                    <span class="truncate font-semibold text-zinc-100">{user?.name ?? 'Staf'}</span>
-                                    <span class="truncate text-zinc-400">{user?.role_label ?? '-'}</span>
+                                    <span class="truncate font-semibold text-foreground">{user?.name ?? 'Staf'}</span>
+                                    <span class="truncate text-muted-foreground">{user?.role_label ?? '-'}</span>
                                 </div>
-                                <ChevronsUpDown class="ml-auto size-4 text-zinc-400" aria-hidden="true" />
+                                <ChevronsUpDown class="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
                             </Sidebar.MenuButton>
                         {/snippet}
                     </DropdownMenu.Trigger>

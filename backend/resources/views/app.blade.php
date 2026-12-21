@@ -7,10 +7,8 @@
     <link rel="icon" type="image/jpeg" href="/images/playground-logo.jpg">
     <script>
         try {
-            const saved = localStorage.getItem('playground-theme');
-            if (saved === 'dark') {
-                document.documentElement.classList.add('dark');
-            }
+            localStorage.removeItem('playground-theme');
+            document.documentElement.classList.remove('dark');
         } catch {}
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.ts'])
