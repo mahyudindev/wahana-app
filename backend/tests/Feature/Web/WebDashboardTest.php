@@ -18,7 +18,7 @@ class WebDashboardTest extends TestCase
     {
         $owner = $this->createStaff(UserRole::Owner, '123456');
         $cashier = $this->createStaff(UserRole::Cashier);
-        $this->createWahana(price: 25000, weekendPrice: 25000);
+        $this->createTicket(price: 35000, weekendPrice: 35000);
         Setting::current();
 
         $this->get('/login')->assertOk();
@@ -36,7 +36,8 @@ class WebDashboardTest extends TestCase
         $this->get('/members')->assertOk();
         $this->get('/wallet')->assertOk();
         $this->get('/transactions')->assertOk();
-        $this->get('/wahana')->assertOk();
+        $this->get('/tickets')->assertOk();
+        $this->get('/expenses')->assertOk();
         $this->get('/reports')->assertOk();
         $this->get('/staff')->assertOk();
         $this->get('/devices')->assertOk();
@@ -65,6 +66,15 @@ class WebDashboardTest extends TestCase
 
         // Read-only ledger integrity verification still works
         $this->post('/wallet/reconcile')->assertRedirect();
+
+        // Owner creates expense via Web
+        $this->post('/expenses', [
+            'category' => 'operasional',
+            'title' => 'Pembelian Kebersihan',
+            'amount' => 45000,
+            'payment_method' => 'cash',
+            'spent_at' => now()->setTimezone('Asia/Jakarta')->toDateString(),
+        ])->assertRedirect();
 
         // Owner settings update still works
         $this->patch('/settings', [
@@ -95,5 +105,6 @@ class WebDashboardTest extends TestCase
         $this->get('/settings')->assertForbidden();
         $this->get('/staff')->assertForbidden();
         $this->get('/reports')->assertForbidden();
+        $this->get('/expenses')->assertForbidden();
     }
 }

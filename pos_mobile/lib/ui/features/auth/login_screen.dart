@@ -87,7 +87,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Text(
                     session.isDevicePaired
                         ? 'Terminal Terhubung: ${session.deviceCode ?? session.deviceId}'
-                        : 'Terminal belum dipairing (wajib untuk transaksi wahana)',
+                        : 'Terminal belum dipairing (wajib untuk transaksi tiket masuk)',
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),

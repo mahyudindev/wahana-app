@@ -28,25 +28,12 @@ class ReportController extends Controller
             'data' => [
                 'period' => ['from_wib' => $period['from_wib'], 'to_wib' => $period['to_wib']],
                 'overview' => $this->reports->overview($period['from_utc'], $period['to_utc'], $filters),
-                'hourly_traffic' => $this->reports->hourlyTraffic($period['from_utc'], $period['to_utc'], $filters),
-            ],
-        ]);
-    }
-
-    public function revenue(Request $request): JsonResponse
-    {
-        $filters = $request->query();
-        $period = $this->reports->resolvePeriod($filters);
-
-        return response()->json([
-            'data' => [
-                'period' => ['from_wib' => $period['from_wib'], 'to_wib' => $period['to_wib']],
                 'daily' => $this->reports->dailySeries($period['from_utc'], $period['to_utc'], $filters),
             ],
         ]);
     }
 
-    public function topups(Request $request): JsonResponse
+    public function transactions(Request $request): JsonResponse
     {
         $filters = $request->query();
         $period = $this->reports->resolvePeriod($filters);
@@ -54,13 +41,12 @@ class ReportController extends Controller
         return response()->json([
             'data' => [
                 'period' => ['from_wib' => $period['from_wib'], 'to_wib' => $period['to_wib']],
-                'overview' => $this->reports->overview($period['from_utc'], $period['to_utc'], $filters),
-                'daily' => $this->reports->dailySeries($period['from_utc'], $period['to_utc'], $filters),
+                'transactions' => $this->reports->transactionRowsForExport($period['from_utc'], $period['to_utc'], $filters),
             ],
         ]);
     }
 
-    public function wahana(Request $request): JsonResponse
+    public function expenses(Request $request): JsonResponse
     {
         $filters = $request->query();
         $period = $this->reports->resolvePeriod($filters);
@@ -68,7 +54,21 @@ class ReportController extends Controller
         return response()->json([
             'data' => [
                 'period' => ['from_wib' => $period['from_wib'], 'to_wib' => $period['to_wib']],
-                'wahana' => $this->reports->wahanaBreakdown($period['from_utc'], $period['to_utc'], $filters),
+                'breakdown' => $this->reports->expenseBreakdown($period['from_utc'], $period['to_utc'], $filters),
+                'expenses' => $this->reports->expenseRowsForExport($period['from_utc'], $period['to_utc'], $filters),
+            ],
+        ]);
+    }
+
+    public function tickets(Request $request): JsonResponse
+    {
+        $filters = $request->query();
+        $period = $this->reports->resolvePeriod($filters);
+
+        return response()->json([
+            'data' => [
+                'period' => ['from_wib' => $period['from_wib'], 'to_wib' => $period['to_wib']],
+                'tickets' => $this->reports->ticketBreakdown($period['from_utc'], $period['to_utc'], $filters),
             ],
         ]);
     }

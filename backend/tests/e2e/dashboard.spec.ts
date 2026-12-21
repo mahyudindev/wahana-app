@@ -123,7 +123,7 @@ test.describe('Owner Monitoring Web Dashboard E2E', () => {
         await expect(page.getByRole('button', { name: /Refund PIN|^Refund$/i })).toHaveCount(0);
 
         // 6. Verify remaining management pages load with zero horizontal overflow
-        for (const path of ['/wahana', '/staff', '/devices', '/shifts', '/members', '/wallet', '/transactions']) {
+        for (const path of ['/tickets', '/expenses', '/staff', '/devices', '/shifts', '/members', '/wallet', '/transactions']) {
             await page.goto(path);
             const pathOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             expect(pathOverflow, `Horizontal overflow on ${path}`).toBeLessThanOrEqual(1);

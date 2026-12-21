@@ -52,14 +52,15 @@ class _FakePosRepository extends PosRepository {
   final List<String> seenKeys = [];
 
   @override
-  Future<List<WahanaItem>> fetchWahana() async => const [
-        WahanaItem(
-          id: 'w1',
-          code: 'WHN-001',
-          name: 'Istana Balon',
-          price: 25000,
-          effectivePrice: 25000,
+  Future<List<TicketTypeItem>> fetchTickets() async => const [
+        TicketTypeItem(
+          id: 't1',
+          code: 'TKT-ANAK',
+          name: 'Tiket Anak All-In',
+          price: 35000,
+          effectivePrice: 35000,
           status: 'active',
+          guestsPerUnit: 1,
         ),
       ];
 
@@ -77,15 +78,15 @@ class _FakePosRepository extends PosRepository {
       );
 
   @override
-  Future<Map<String, dynamic>> chargePlay({
+  Future<Map<String, dynamic>> chargeEntry({
     required String cardUid,
-    required String wahanaId,
+    required String ticketTypeId,
     required int quantity,
     required String idempotencyKey,
   }) async {
     seenKeys.add(idempotencyKey);
     final before = balance;
-    final cost = 25000 * quantity;
+    final cost = 35000 * quantity;
     balance -= cost;
     return {
       'transaction': {
@@ -95,7 +96,7 @@ class _FakePosRepository extends PosRepository {
         'transacted_at': '2026-12-18T00:00:00Z',
         'transacted_at_wib': '18/12/2026 07:00:00 WIB',
       },
-      'item': {'name': 'Istana Balon', 'quantity': quantity},
+      'item': {'name': 'Tiket Anak All-In', 'quantity': quantity, 'guest_count': quantity},
       'member': {'full_name': 'Raka Pratama', 'masked_phone': '0812***890'},
       'balance_before': before,
       'balance_after': balance,
@@ -132,7 +133,7 @@ void main() {
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    expect(find.text('Istana Balon'), findsOneWidget);
+    expect(find.text('Tiket Anak All-In'), findsOneWidget);
 
     // 2. Desktop layout (1280x800) shows NavigationRail and executes consecutive 2-guest taps
     tester.view.physicalSize = const Size(1280, 800);
@@ -148,22 +149,22 @@ void main() {
 
     expect(find.text('Raka Pratama'), findsOneWidget);
 
-    // Tap 1 (guest 1) -> balance drops to 75.000
+    // Tap 1 (guest 1) -> balance drops to 65.000
     await tester.tap(find.textContaining('Potong Saldo'));
     await tester.pumpAndSettle();
-    expect(fakePos.balance, 75000);
+    expect(fakePos.balance, 65000);
 
-    // Tap 2 (guest 2) -> uses a distinct idempotency key and drops balance to 50.000
+    // Tap 2 (guest 2) -> uses a distinct idempotency key and drops balance to 30.000
     await tester.tap(find.textContaining('Potong Saldo'));
     await tester.pumpAndSettle();
-    expect(fakePos.balance, 50000);
+    expect(fakePos.balance, 30000);
     expect(fakePos.seenKeys.toSet().length, 2);
 
     // 3. Navigate across Top-Up, Member, Shift, Pengaturan tabs on both desktop & mobile without overflow
     for (final size in [const Size(1280, 800), const Size(390, 844)]) {
       tester.view.physicalSize = size;
       await tester.pumpAndSettle();
-      for (final tab in ['Top-Up', 'Member', 'Shift', 'Pengaturan', 'Main Wahana']) {
+      for (final tab in ['Top-Up', 'Member', 'Shift', 'Pengaturan', 'Tiket Masuk']) {
         await tester.tap(find.text(tab).last);
         await tester.pumpAndSettle();
       }

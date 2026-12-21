@@ -3,7 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Enums\UserRole;
-use App\Services\PlayTransactionService;
+use App\Services\EntryTransactionService;
 use App\Services\ReconciliationService;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +23,7 @@ class ConcurrencyDebitTest extends TestCase
         $cashier = $this->createStaff(UserRole::Cashier);
         $operator = $this->createStaff(UserRole::Operator);
         $paired = $this->createPairedDevice($owner, 'POS-CONC');
-        $wahana = $this->createWahana(price: 30000, weekendPrice: 30000);
+        $ticket = $this->createTicket(price: 30000, weekendPrice: 30000);
         $this->ensureSettings(['card_issuance_fee' => 0]);
 
         Sanctum::actingAs($cashier);
@@ -48,7 +48,7 @@ class ConcurrencyDebitTest extends TestCase
             'payment_method' => 'cash',
         ])->assertCreated();
 
-        // Spawn 4 concurrent PHP child processes executing PlayTransactionService simultaneously
+        // Spawn 4 concurrent PHP child processes executing EntryTransactionService simultaneously
         $processes = [];
         $pipes = [];
         $script = <<<'PHP'
@@ -57,11 +57,11 @@ class ConcurrencyDebitTest extends TestCase
             $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
             $operator = App\Models\User::find($argv[1]);
             $device = App\Models\PosDevice::find($argv[2]);
-            $wahanaId = $argv[3];
+            $ticketId = $argv[3];
             $key = $argv[4];
             try {
-                $res = app(App\Services\PlayTransactionService::class)->chargePlay(
-                    $operator, 'CAFEBABE', $wahanaId, 1, $device, $key
+                $res = app(App\Services\EntryTransactionService::class)->chargeEntry(
+                    $operator, 'CAFEBABE', $ticketId, 1, $device, $key
                 );
                 echo 'OK:' . $res['body']['data']['balance_after'];
             } catch (App\Exceptions\DomainException $e) {
@@ -76,7 +76,7 @@ class ConcurrencyDebitTest extends TestCase
                 $script,
                 $operator->id,
                 $paired['device']->id,
-                $wahana->id,
+                $ticket->id,
                 (string) Str::uuid7(),
             ];
             $proc = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $procPipes, base_path());
@@ -105,7 +105,7 @@ class ConcurrencyDebitTest extends TestCase
 
     protected function tearDown(): void
     {
-        DB::statement('TRUNCATE TABLE refunds, wallet_ledger, transaction_items, transactions, shifts, member_cards, wallets, members, wahana, wahana_categories, pos_devices, settings, idempotency_keys, audit_logs, personal_access_tokens, users CASCADE');
+        DB::statement('TRUNCATE TABLE refunds, wallet_ledger, transaction_items, transactions, expenses, shifts, member_cards, wallets, members, ticket_types, pos_devices, settings, idempotency_keys, audit_logs, personal_access_tokens, users CASCADE');
         parent::tearDown();
     }
 }

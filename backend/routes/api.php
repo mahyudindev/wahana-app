@@ -3,12 +3,13 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CardController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ShiftController;
+use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\TransactionController;
-use App\Http\Controllers\Api\V1\WahanaController;
 use App\Http\Controllers\Api\V1\WalletController;
 use Illuminate\Support\Facades\Route;
 
@@ -66,15 +67,25 @@ Route::prefix('v1')->group(function () {
         Route::post('/wallet/adjustments', [WalletController::class, 'adjust'])
             ->middleware(['role:owner,supervisor', 'throttle:api-financial']);
 
-        // Wahana
-        Route::get('/wahana', [WahanaController::class, 'index']);
-        Route::post('/wahana', [WahanaController::class, 'store'])
+        // Ticket Types / Packages
+        Route::get('/tickets', [TicketController::class, 'index']);
+        Route::post('/tickets', [TicketController::class, 'store'])
             ->middleware('role:owner,admin');
-        Route::patch('/wahana/{wahana}', [WahanaController::class, 'update'])
+        Route::patch('/tickets/{ticket}', [TicketController::class, 'update'])
             ->middleware('role:owner,admin');
 
-        // Transactions & Cashless Play
-        Route::post('/transactions/play', [TransactionController::class, 'play'])
+        // Expenses
+        Route::get('/expenses', [ExpenseController::class, 'index'])
+            ->middleware('role:owner,admin,supervisor,auditor');
+        Route::post('/expenses', [ExpenseController::class, 'store'])
+            ->middleware('role:owner,admin,supervisor');
+        Route::patch('/expenses/{expense}', [ExpenseController::class, 'update'])
+            ->middleware('role:owner,admin,supervisor');
+        Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])
+            ->middleware('role:owner,admin');
+
+        // Transactions & Entry Charge
+        Route::post('/transactions/entry', [TransactionController::class, 'entry'])
             ->middleware(['pos.device:required', 'role:owner,admin,supervisor,cashier,operator', 'throttle:api-financial']);
         Route::get('/transactions', [TransactionController::class, 'index'])
             ->middleware('role:owner,admin,supervisor,cashier,auditor');
@@ -90,9 +101,9 @@ Route::prefix('v1')->group(function () {
         // Reports & Exports
         Route::middleware('role:owner,admin,supervisor,auditor')->prefix('reports')->group(function () {
             Route::get('/overview', [ReportController::class, 'overview']);
-            Route::get('/revenue', [ReportController::class, 'revenue']);
-            Route::get('/topups', [ReportController::class, 'topups']);
-            Route::get('/wahana', [ReportController::class, 'wahana']);
+            Route::get('/transactions', [ReportController::class, 'transactions']);
+            Route::get('/expenses', [ReportController::class, 'expenses']);
+            Route::get('/tickets', [ReportController::class, 'tickets']);
             Route::get('/cashiers', [ReportController::class, 'cashiers']);
             Route::get('/export/pdf', [ReportController::class, 'exportPdf']);
             Route::get('/export/excel', [ReportController::class, 'exportExcel']);

@@ -12,10 +12,12 @@ class TransactionItem extends Model
 
     protected $fillable = [
         'transaction_id',
-        'wahana_id',
+        'ticket_type_id',
         'item_name',
         'unit_price',
         'quantity',
+        'guests_per_unit',
+        'guest_count',
         'subtotal',
     ];
 
@@ -24,6 +26,8 @@ class TransactionItem extends Model
         return [
             'unit_price' => 'integer',
             'quantity' => 'integer',
+            'guests_per_unit' => 'integer',
+            'guest_count' => 'integer',
             'subtotal' => 'integer',
         ];
     }
@@ -33,8 +37,8 @@ class TransactionItem extends Model
         return $this->belongsTo(Transaction::class, 'transaction_id');
     }
 
-    public function wahana(): BelongsTo
+    public function ticketType(): BelongsTo
     {
-        return $this->belongsTo(Wahana::class, 'wahana_id');
+        return $this->belongsTo(TicketType::class, 'ticket_type_id');
     }
 }

@@ -6,7 +6,7 @@ use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\PosDevice;
 use App\Models\Transaction;
-use App\Services\PlayTransactionService;
+use App\Services\EntryTransactionService;
 use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 class TransactionController extends Controller
 {
     public function __construct(
-        private readonly PlayTransactionService $playService,
+        private readonly EntryTransactionService $entryService,
         private readonly RefundService $refundService,
     ) {}
 
@@ -25,14 +25,12 @@ class TransactionController extends Controller
                 'member:id,member_code,full_name,phone_number',
                 'actor:id,name,role',
                 'posDevice:id,device_code,name',
-                'items:id,transaction_id,wahana_id,item_name,unit_price,quantity,subtotal',
+                'items:id,transaction_id,ticket_type_id,item_name,unit_price,quantity,guests_per_unit,guest_count,subtotal',
                 'refund:id,original_transaction_id,refund_type,amount,reason,created_at',
             ])
             ->when($request->query('type'), fn ($q, $type) => $q->where('type', $type))
             ->when($request->query('member_id'), fn ($q, $id) => $q->where('member_id', $id))
-            ->when($request->query('search'), function ($q, $search) {
-                $q->where('transaction_number', 'ilike', "%{$search}%");
-            })
+            ->when($request->query('search'), fn ($q, $search) => $q->where('transaction_number', 'ilike', "%{$search}%"))
             ->orderByDesc('transacted_at')
             ->paginate(25);
 
@@ -67,21 +65,21 @@ class TransactionController extends Controller
         return response()->json(['data' => $tx]);
     }
 
-    public function play(Request $request): JsonResponse
+    public function entry(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'card_uid' => ['required', 'string', 'min:4', 'max:32'],
-            'wahana_id' => ['required', 'uuid'],
+            'ticket_type_id' => ['required', 'uuid'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:20'],
         ]);
 
         /** @var PosDevice $device */
         $device = $request->attributes->get('pos_device');
 
-        $result = $this->playService->chargePlay(
+        $result = $this->entryService->chargeEntry(
             operator: $request->user(),
             rawCardUid: $validated['card_uid'],
-            wahanaId: $validated['wahana_id'],
+            ticketTypeId: $validated['ticket_type_id'],
             quantity: (int) ($validated['quantity'] ?? 1),
             device: $device,
             idempotencyKey: $request->header('Idempotency-Key'),

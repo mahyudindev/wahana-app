@@ -5,59 +5,59 @@
     import { Button } from '@/components/ui/button';
     import { Badge } from '@/components/ui/badge';
     import { formatIdr, formatNumber, txTypeLabel } from '$lib/format';
-    import TrendingUp from '@lucide/svelte/icons/trending-up';
+    import Ticket from '@lucide/svelte/icons/ticket';
 
     let {
-        wahanaBreakdown,
+        ticketBreakdown,
         openShifts,
         recentTransactions,
     }: {
-        wahanaBreakdown: Array<{ wahana_code: string; wahana_name: string; tx_count: number; guest_count: number; gross_revenue: number }>;
+        ticketBreakdown: Array<{ ticket_code: string; ticket_name: string; tx_count: number; qty_sold: number; guest_count: number; gross_revenue: number }>;
         openShifts: Array<any>;
         recentTransactions: Array<any>;
     } = $props();
 
-    const topWahana = $derived(wahanaBreakdown.slice(0, 5));
-    const topWahanaMax = $derived(Math.max(1, ...topWahana.map((w) => w.gross_revenue)));
+    const topTickets = $derived(ticketBreakdown.slice(0, 5));
+    const topTicketMax = $derived(Math.max(1, ...topTickets.map((t) => t.gross_revenue)));
 </script>
 
-<!-- Top 5 Wahana -->
+<!-- Top 5 Paket & Tiket -->
 <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-0">
     <Card.Header class="flex flex-row items-center justify-between gap-2 pb-1">
         <div class="flex items-center gap-2.5">
             <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#0b4487] text-white" aria-hidden="true">
-                <TrendingUp class="size-3.5" />
+                <Ticket class="size-3.5" />
             </div>
             <div class="space-y-0.5">
-                <Card.Title class="text-[13px] font-semibold">Wahana Terlaris</Card.Title>
-                <Card.Description class="text-[11px]">Top 5 wahana dengan pendapatan tertinggi pada periode terpilih</Card.Description>
+                <Card.Title class="text-[13px] font-semibold">Paket &amp; Tiket Terlaris</Card.Title>
+                <Card.Description class="text-[11px]">Top 5 paket / tiket masuk dengan pendapatan tertinggi pada periode terpilih</Card.Description>
             </div>
         </div>
-        <Button variant="link" size="sm" href="/wahana" class="h-auto shrink-0 p-0 text-xs text-[#12417c]">
-            Kelola Wahana
+        <Button variant="link" size="sm" href="/tickets" class="h-auto shrink-0 p-0 text-xs text-[#12417c]">
+            Kelola Paket
         </Button>
     </Card.Header>
     <Card.Content>
-        {#if topWahana.length === 0}
+        {#if topTickets.length === 0}
             <EmptyState
-                title="Belum ada kunjungan wahana"
-                description="Transaksi tap wahana dari terminal Flutter POS akan tampil otomatis di sini."
+                title="Belum ada penjualan tiket masuk"
+                description="Transaksi tap masuk dari terminal Flutter POS akan tampil otomatis di sini."
             />
         {:else}
             <div class="space-y-2">
-                {#each topWahana as w, idx}
-                    {@const share = Math.max(4, Math.round((w.gross_revenue / topWahanaMax) * 100))}
+                {#each topTickets as t, idx}
+                    {@const share = Math.max(4, Math.round((t.gross_revenue / topTicketMax) * 100))}
                     <div class="space-y-1.5 rounded-lg border border-border/80 p-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex min-w-0 items-center gap-2">
                                 <span class="font-money flex size-5 shrink-0 items-center justify-center rounded bg-muted text-[11px] font-bold text-foreground">
                                     {idx + 1}
                                 </span>
-                                <span class="truncate text-[13px] font-semibold text-foreground">{w.wahana_name}</span>
-                                <Badge variant="outline" class="font-money hidden text-[10px] sm:inline-flex">{w.wahana_code}</Badge>
-                                <Badge variant="secondary" class="text-[10px]">{formatNumber(w.guest_count)} pengunjung</Badge>
+                                <span class="truncate text-[13px] font-semibold text-foreground">{t.ticket_name}</span>
+                                <Badge variant="outline" class="font-money hidden text-[10px] sm:inline-flex">{t.ticket_code}</Badge>
+                                <Badge variant="secondary" class="text-[10px]">{formatNumber(t.guest_count)} pengunjung</Badge>
                             </div>
-                            <span class="font-money shrink-0 text-[13px] font-bold text-foreground">{formatIdr(w.gross_revenue)}</span>
+                            <span class="font-money shrink-0 text-[13px] font-bold text-foreground">{formatIdr(t.gross_revenue)}</span>
                         </div>
                         <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                             <div class="h-full rounded-full bg-[#1d69d4]" style="width: {share}%"></div>
@@ -69,13 +69,13 @@
     </Card.Content>
 </Card.Root>
 
-<!-- Read-only Open Shifts & Recent POS Transactions -->
+<!-- Open Shifts & Recent POS Transactions -->
 <section class="grid grid-cols-1 gap-3 lg:grid-cols-12">
     <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-0 lg:col-span-5">
         <Card.Header class="flex flex-row items-center justify-between gap-2 pb-1">
             <div class="space-y-0.5">
                 <Card.Title class="text-[13px] font-semibold">Shift Kasir Aktif</Card.Title>
-                <Card.Description class="text-[11px]">Status laci kasir yang sedang dibuka di Flutter POS</Card.Description>
+                <Card.Description class="text-[11px]">Status laci kasir yang sedang dibuka</Card.Description>
             </div>
             <Button variant="link" size="sm" href="/shifts" class="h-auto shrink-0 p-0 text-xs text-[#12417c]">
                 Pantau Shift
@@ -85,7 +85,7 @@
             {#if openShifts.length === 0}
                 <EmptyState
                     title="Tidak ada shift terbuka"
-                    description="Kasir membuka dan menutup shift langsung melalui aplikasi Flutter POS."
+                    description="Belum ada laci kasir yang sedang aktif saat ini."
                 />
             {:else}
                 <div class="space-y-2">
@@ -122,7 +122,7 @@
             {#if recentTransactions.length === 0}
                 <EmptyState
                     title="Belum ada transaksi"
-                    description="Transaksi top-up dan tap wahana dari terminal Flutter POS akan tampil otomatis di sini."
+                    description="Transaksi top-up dan tiket masuk akan tampil otomatis di sini."
                 />
             {:else}
                 <div class="space-y-2 sm:hidden">

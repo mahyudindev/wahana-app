@@ -287,7 +287,7 @@ class _PrinterSettingsCardState extends ConsumerState<PrinterSettingsCard> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Cetak Struk Otomatis', style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text('Otomatis cetak struk setelah transaksi wahana atau top-up berhasil'),
+              subtitle: const Text('Otomatis cetak struk setelah transaksi tiket masuk atau top-up berhasil'),
               value: _draft.autoPrint,
               onChanged: (val) => setState(() => _draft = _draft.copyWith(autoPrint: val)),
             ),

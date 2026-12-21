@@ -96,10 +96,10 @@ test.describe('REST API v1 End-to-End Flow', () => {
         expect((await topupRetry.json()).data.transaction.transaction_number).toBe(topup1Body.data.transaction.transaction_number);
         expect((await topupRetry.json()).data.balance_after).toBe(100000);
 
-        // Fetch wahana list and login as operator for 2 consecutive taps (2 guests)
-        const wahanaRes = await request.get('/api/v1/wahana?active_only=1', { headers: cashierHeaders });
-        expect(wahanaRes.status()).toBe(200);
-        const wahana = (await wahanaRes.json()).data[0];
+        // Fetch ticket packages list and login as operator for 2 consecutive taps (2 guests)
+        const ticketsRes = await request.get('/api/v1/tickets?active_only=1', { headers: cashierHeaders });
+        expect(ticketsRes.status()).toBe(200);
+        const ticket = (await ticketsRes.json()).data[0];
 
         const opLogin = await request.post('/api/v1/auth/login', {
             headers: deviceHeaders,
@@ -109,21 +109,21 @@ test.describe('REST API v1 End-to-End Flow', () => {
         const opToken = (await opLogin.json()).data.token as string;
         const opHeaders = { ...deviceHeaders, Authorization: `Bearer ${opToken}` };
 
-        const tap1 = await request.post('/api/v1/transactions/play', {
+        const tap1 = await request.post('/api/v1/transactions/entry', {
             headers: { ...opHeaders, 'Idempotency-Key': crypto.randomUUID() },
-            data: { card_uid: uid1, wahana_id: wahana.id },
+            data: { card_uid: uid1, ticket_type_id: ticket.id },
         });
         expect(tap1.status()).toBe(201);
         const balAfterTap1 = (await tap1.json()).data.balance_after as number;
-        expect(balAfterTap1).toBe(100000 - wahana.effective_price);
+        expect(balAfterTap1).toBe(100000 - ticket.effective_price);
 
-        const tap2 = await request.post('/api/v1/transactions/play', {
+        const tap2 = await request.post('/api/v1/transactions/entry', {
             headers: { ...opHeaders, 'Idempotency-Key': crypto.randomUUID() },
-            data: { card_uid: uid1, wahana_id: wahana.id },
+            data: { card_uid: uid1, ticket_type_id: ticket.id },
         });
         expect(tap2.status()).toBe(201);
         const tap2Body = await tap2.json();
-        expect(tap2Body.data.balance_after).toBe(100000 - wahana.effective_price * 2);
+        expect(tap2Body.data.balance_after).toBe(100000 - ticket.effective_price * 2);
 
         // Replace lost card -> balance preserved, old UID blocked
         const replaceRes = await request.post(`/api/v1/cards/${oldCardId}/replace`, {
@@ -131,7 +131,7 @@ test.describe('REST API v1 End-to-End Flow', () => {
             data: { new_uid: uid2, reason: 'E2E lost card test', payment_method: 'cash' },
         });
         expect(replaceRes.status()).toBe(201);
-        expect((await replaceRes.json()).data.wallet.balance).toBe(100000 - wahana.effective_price * 2);
+        expect((await replaceRes.json()).data.wallet.balance).toBe(100000 - ticket.effective_price * 2);
 
         const oldLookup = await request.post('/api/v1/cards/lookup', {
             headers: opHeaders,

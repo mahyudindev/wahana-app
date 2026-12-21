@@ -5,23 +5,22 @@ namespace App\Models;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Wahana extends Model
+class TicketType extends Model
 {
     use HasUuids;
 
-    protected $table = 'wahana';
+    protected $table = 'ticket_types';
 
     protected $fillable = [
-        'category_id',
         'code',
         'name',
         'description',
         'price',
         'weekend_price',
         'duration_minutes',
+        'guests_per_unit',
         'status',
         'display_order',
         'created_by',
@@ -34,18 +33,14 @@ class Wahana extends Model
             'price' => 'integer',
             'weekend_price' => 'integer',
             'duration_minutes' => 'integer',
+            'guests_per_unit' => 'integer',
             'display_order' => 'integer',
         ];
     }
 
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(WahanaCategory::class, 'category_id');
-    }
-
     public function transactionItems(): HasMany
     {
-        return $this->hasMany(TransactionItem::class, 'wahana_id');
+        return $this->hasMany(TransactionItem::class, 'ticket_type_id');
     }
 
     public function effectivePrice(?CarbonInterface $at = null): int

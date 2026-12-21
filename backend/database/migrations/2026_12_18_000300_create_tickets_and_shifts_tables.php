@@ -9,24 +9,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('wahana_categories', function (Blueprint $table) {
+        Schema::create('ticket_types', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->integer('display_order')->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->timestampsTz();
-        });
-
-        Schema::create('wahana', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('category_id')->nullable()->constrained('wahana_categories')->nullOnDelete();
             $table->string('code', 40)->unique();
             $table->string('name');
             $table->text('description')->nullable();
             $table->bigInteger('price');
             $table->bigInteger('weekend_price')->nullable();
             $table->integer('duration_minutes')->nullable();
+            $table->integer('guests_per_unit')->default(1);
             $table->string('status', 20)->default('active');
             $table->integer('display_order')->default(0);
             $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
@@ -36,7 +27,7 @@ return new class extends Migration
             $table->index(['status', 'display_order']);
         });
 
-        DB::statement('ALTER TABLE wahana ADD CONSTRAINT chk_wahana_price_nonneg CHECK (price >= 0 AND (weekend_price IS NULL OR weekend_price >= 0))');
+        DB::statement('ALTER TABLE ticket_types ADD CONSTRAINT chk_ticket_types_values CHECK (price >= 0 AND (weekend_price IS NULL OR weekend_price >= 0) AND guests_per_unit > 0)');
 
         Schema::create('shifts', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -70,7 +61,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('shifts');
-        Schema::dropIfExists('wahana');
-        Schema::dropIfExists('wahana_categories');
+        Schema::dropIfExists('ticket_types');
     }
 };

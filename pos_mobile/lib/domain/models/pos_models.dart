@@ -149,15 +149,15 @@ class ShiftSummary {
   }
 }
 
-class WahanaItem {
-  const WahanaItem({
+class TicketTypeItem {
+  const TicketTypeItem({
     required this.id,
     required this.code,
     required this.name,
     required this.price,
     required this.effectivePrice,
     required this.status,
-    this.categoryName,
+    this.guestsPerUnit = 1,
     this.durationMinutes,
   });
 
@@ -167,18 +167,18 @@ class WahanaItem {
   final int price;
   final int effectivePrice;
   final String status;
-  final String? categoryName;
+  final int guestsPerUnit;
   final int? durationMinutes;
 
-  factory WahanaItem.fromJson(Map<String, dynamic> json) {
-    return WahanaItem(
+  factory TicketTypeItem.fromJson(Map<String, dynamic> json) {
+    return TicketTypeItem(
       id: json['id'] as String,
       code: json['code'] as String,
       name: json['name'] as String,
       price: (json['price'] as num).toInt(),
       effectivePrice: (json['effective_price'] ?? json['price'] as num).toInt(),
       status: json['status'] as String,
-      categoryName: json['category_name'] as String?,
+      guestsPerUnit: (json['guests_per_unit'] as num?)?.toInt() ?? 1,
       durationMinutes: (json['duration_minutes'] as num?)?.toInt(),
     );
   }

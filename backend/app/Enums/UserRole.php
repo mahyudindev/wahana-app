@@ -18,7 +18,7 @@ enum UserRole: string
             self::Admin => 'Admin',
             self::Supervisor => 'Supervisor',
             self::Cashier => 'Kasir',
-            self::Operator => 'Operator Wahana',
+            self::Operator => 'Operator Gate',
             self::Auditor => 'Auditor',
         };
     }
@@ -51,6 +51,11 @@ enum UserRole: string
     public function canChargePlay(): bool
     {
         return in_array($this, [self::Owner, self::Admin, self::Supervisor, self::Cashier, self::Operator], true);
+    }
+
+    public function canManageExpenses(): bool
+    {
+        return in_array($this, [self::Owner, self::Admin, self::Supervisor], true);
     }
 
     public function canViewReports(): bool

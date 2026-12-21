@@ -8,12 +8,12 @@ class PosRepository {
 
   final Dio _dio;
 
-  Future<List<WahanaItem>> fetchWahana() async {
+  Future<List<TicketTypeItem>> fetchTickets() async {
     try {
-      final res = await _dio.get<Map<String, dynamic>>('/wahana?active_only=1');
+      final res = await _dio.get<Map<String, dynamic>>('/tickets?active_only=1');
       final list = (res.data?['data'] as List<dynamic>?) ?? const [];
       return list
-          .map((e) => WahanaItem.fromJson(e as Map<String, dynamic>))
+          .map((e) => TicketTypeItem.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
@@ -32,18 +32,18 @@ class PosRepository {
     }
   }
 
-  Future<Map<String, dynamic>> chargePlay({
+  Future<Map<String, dynamic>> chargeEntry({
     required String cardUid,
-    required String wahanaId,
+    required String ticketTypeId,
     required int quantity,
     required String idempotencyKey,
   }) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
-        '/transactions/play',
+        '/transactions/entry',
         data: {
           'card_uid': cardUid,
-          'wahana_id': wahanaId,
+          'ticket_type_id': ticketTypeId,
           'quantity': quantity,
         },
         options: Options(headers: {'Idempotency-Key': idempotencyKey}),

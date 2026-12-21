@@ -10,6 +10,7 @@
     import Wallet from '@lucide/svelte/icons/wallet';
     import ReceiptText from '@lucide/svelte/icons/receipt-text';
     import Ticket from '@lucide/svelte/icons/ticket';
+    import Receipt from '@lucide/svelte/icons/receipt';
     import BarChart3 from '@lucide/svelte/icons/bar-chart-3';
     import ShieldCheck from '@lucide/svelte/icons/shield-check';
     import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone';
@@ -48,9 +49,10 @@
             ],
         },
         {
-            title: 'Wahana & Laporan',
+            title: 'Tiket & Keuangan',
             items: [
-                { label: 'Wahana', href: '/wahana', match: '/wahana', icon: Ticket, show: true },
+                { label: 'Paket & Tiket', href: '/tickets', match: '/tickets', icon: Ticket, show: true },
+                { label: 'Pengeluaran', href: '/expenses', match: '/expenses', icon: Receipt, show: !!perms.view_reports },
                 { label: 'Laporan PDF/Excel', href: '/reports', match: '/reports', icon: BarChart3, show: !!perms.view_reports },
             ],
         },

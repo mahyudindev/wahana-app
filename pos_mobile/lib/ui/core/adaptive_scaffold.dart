@@ -27,7 +27,7 @@ class AdaptiveScaffold extends ConsumerWidget {
   static const double desktopBreakpoint = 720.0;
 
   static const destinations = [
-    PosNavDestination(label: 'Main Wahana', icon: Icons.attractions, route: '/play'),
+    PosNavDestination(label: 'Tiket Masuk', icon: Icons.confirmation_number, route: '/play'),
     PosNavDestination(label: 'Top-Up', icon: Icons.account_balance_wallet, route: '/topup'),
     PosNavDestination(label: 'Member', icon: Icons.badge, route: '/members'),
     PosNavDestination(label: 'Shift', icon: Icons.point_of_sale, route: '/shift'),

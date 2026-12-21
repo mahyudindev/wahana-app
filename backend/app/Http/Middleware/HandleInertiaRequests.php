@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
                         'manage_staff' => $user->role->canManageStaff(),
                         'manage_settings' => $user->role->canManageSettings(),
                         'manage_operations' => $user->role->canManageOperations(),
+                        'manage_expenses' => $user->role->canManageExpenses(),
                         'approve_refund' => $user->role->canApproveRefund(),
                         'operate_cashier' => $user->role->canOperateCashier(),
                         'charge_play' => $user->role->canChargePlay(),

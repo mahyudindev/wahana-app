@@ -57,10 +57,10 @@ class RefundService
                     throw new DomainException('TRANSACTION_NOT_FOUND', 'Transaksi asal tidak ditemukan.', 404);
                 }
 
-                if ($original->type !== TransactionType::PlayCharge) {
+                if ($original->type !== TransactionType::EntryCharge) {
                     throw new DomainException(
                         'UNSUPPORTED_REFUND_TYPE',
-                        'Hanya transaksi bermain (PLAY_CHARGE) yang dapat di-refund/reversal ke saldo wallet.',
+                        'Hanya transaksi tiket masuk (ENTRY_CHARGE) yang dapat di-refund/reversal ke saldo wallet.',
                         422
                     );
                 }

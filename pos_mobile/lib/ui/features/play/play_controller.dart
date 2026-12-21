@@ -9,11 +9,11 @@ import '../auth/pos_session_notifier.dart';
 
 class PlayState {
   const PlayState({
-    this.isLoadingWahana = false,
+    this.isLoadingTickets = false,
     this.isLookingUp = false,
     this.isCharging = false,
-    this.wahanaList = const [],
-    this.selectedWahana,
+    this.ticketList = const [],
+    this.selectedTicket,
     this.quantity = 1,
     this.lookup,
     this.pendingIdempotencyKey,
@@ -24,11 +24,11 @@ class PlayState {
     this.printMessage,
   });
 
-  final bool isLoadingWahana;
+  final bool isLoadingTickets;
   final bool isLookingUp;
   final bool isCharging;
-  final List<WahanaItem> wahanaList;
-  final WahanaItem? selectedWahana;
+  final List<TicketTypeItem> ticketList;
+  final TicketTypeItem? selectedTicket;
   final int quantity;
   final CardLookupResult? lookup;
   final String? pendingIdempotencyKey;
@@ -39,11 +39,11 @@ class PlayState {
   final String? printMessage;
 
   PlayState copyWith({
-    bool? isLoadingWahana,
+    bool? isLoadingTickets,
     bool? isLookingUp,
     bool? isCharging,
-    List<WahanaItem>? wahanaList,
-    WahanaItem? selectedWahana,
+    List<TicketTypeItem>? ticketList,
+    TicketTypeItem? selectedTicket,
     int? quantity,
     CardLookupResult? lookup,
     bool clearLookup = false,
@@ -60,11 +60,11 @@ class PlayState {
     bool clearPrintMessage = false,
   }) {
     return PlayState(
-      isLoadingWahana: isLoadingWahana ?? this.isLoadingWahana,
+      isLoadingTickets: isLoadingTickets ?? this.isLoadingTickets,
       isLookingUp: isLookingUp ?? this.isLookingUp,
       isCharging: isCharging ?? this.isCharging,
-      wahanaList: wahanaList ?? this.wahanaList,
-      selectedWahana: selectedWahana ?? this.selectedWahana,
+      ticketList: ticketList ?? this.ticketList,
+      selectedTicket: selectedTicket ?? this.selectedTicket,
       quantity: quantity ?? this.quantity,
       lookup: clearLookup ? null : (lookup ?? this.lookup),
       pendingIdempotencyKey:
@@ -82,23 +82,23 @@ class PlayController extends Notifier<PlayState> {
   @override
   PlayState build() => const PlayState();
 
-  Future<void> loadWahana() async {
-    state = state.copyWith(isLoadingWahana: true, clearError: true);
+  Future<void> loadTickets() async {
+    state = state.copyWith(isLoadingTickets: true, clearError: true);
     try {
-      final items = await ref.read(posRepositoryProvider).fetchWahana();
+      final items = await ref.read(posRepositoryProvider).fetchTickets();
       state = state.copyWith(
-        isLoadingWahana: false,
-        wahanaList: items,
-        selectedWahana: state.selectedWahana ?? (items.isNotEmpty ? items.first : null),
+        isLoadingTickets: false,
+        ticketList: items,
+        selectedTicket: state.selectedTicket ?? (items.isNotEmpty ? items.first : null),
       );
     } on ApiException catch (e) {
-      state = state.copyWith(isLoadingWahana: false, errorMessage: e.message);
+      state = state.copyWith(isLoadingTickets: false, errorMessage: e.message);
     }
   }
 
-  void selectWahana(WahanaItem item) {
+  void selectTicket(TicketTypeItem item) {
     state = state.copyWith(
-      selectedWahana: item,
+      selectedTicket: item,
       quantity: 1,
       clearError: true,
       clearSuccess: true,
@@ -140,9 +140,9 @@ class PlayController extends Notifier<PlayState> {
 
   /// Confirm charge using existing pending key (safe for retries) or generate fresh key for next guest tap.
   Future<void> confirmCharge({bool keepCardForNextTap = true}) async {
-    final wahana = state.selectedWahana;
+    final ticket = state.selectedTicket;
     final lookup = state.lookup;
-    if (wahana == null || lookup == null || state.isCharging) return;
+    if (ticket == null || lookup == null || state.isCharging) return;
 
     final idempotencyKey = state.pendingIdempotencyKey ?? PosFormatters.newIdempotencyKey();
     state = state.copyWith(
@@ -155,9 +155,9 @@ class PlayController extends Notifier<PlayState> {
     );
 
     try {
-      final data = await ref.read(posRepositoryProvider).chargePlay(
+      final data = await ref.read(posRepositoryProvider).chargeEntry(
             cardUid: lookup.cardUid,
-            wahanaId: wahana.id,
+            ticketTypeId: ticket.id,
             quantity: state.quantity,
             idempotencyKey: idempotencyKey,
           );
@@ -188,7 +188,7 @@ class PlayController extends Notifier<PlayState> {
     bool keepCardForNextTap,
   ) async {
     final session = ref.read(posSessionProvider);
-    final receipt = ReceiptData.fromPlayJson(
+    final receipt = ReceiptData.fromEntryJson(
       data,
       session.settings?.playgroundName ?? 'Playground Arena',
       session.settings?.receiptFooter ?? '',

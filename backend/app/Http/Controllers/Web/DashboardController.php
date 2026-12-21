@@ -23,7 +23,7 @@ class DashboardController extends Controller
         $period = $this->reports->resolvePeriod($filters);
 
         $recentTransactions = Transaction::query()
-            ->with(['member:id,member_code,full_name', 'actor:id,name', 'items:id,transaction_id,item_name,quantity'])
+            ->with(['member:id,member_code,full_name', 'actor:id,name', 'items:id,transaction_id,item_name,quantity,guest_count'])
             ->orderByDesc('transacted_at')
             ->limit(8)
             ->get()
@@ -48,7 +48,7 @@ class DashboardController extends Controller
                 'id' => $s->id,
                 'shift_number' => $s->shift_number,
                 'cashier_name' => $s->cashier->name,
-                'device_name' => $s->posDevice?->name ?? 'Web Kasir',
+                'device_name' => $s->posDevice?->name ?? 'POS',
                 'expected_cash' => $s->computedExpectedCash(),
                 'opened_at_wib' => $s->opened_at->copy()->setTimezone('Asia/Jakarta')->format('d/m H:i'),
             ]);
@@ -67,7 +67,7 @@ class DashboardController extends Controller
             ],
             'overview' => $this->reports->overview($period['from_utc'], $period['to_utc'], $filters),
             'dailySeries' => $this->reports->dailySeries($period['from_utc'], $period['to_utc'], $filters),
-            'wahanaBreakdown' => $this->reports->wahanaBreakdown($period['from_utc'], $period['to_utc'], $filters),
+            'ticketBreakdown' => $this->reports->ticketBreakdown($period['from_utc'], $period['to_utc'], $filters),
             'recentTransactions' => $recentTransactions,
             'openShifts' => $openShifts,
             'devices' => $devices,

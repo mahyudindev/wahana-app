@@ -41,17 +41,19 @@ return new class extends Migration
         Schema::create('transaction_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id')->constrained('transactions')->restrictOnDelete();
-            $table->foreignUuid('wahana_id')->nullable()->constrained('wahana')->restrictOnDelete();
+            $table->foreignUuid('ticket_type_id')->nullable()->constrained('ticket_types')->restrictOnDelete();
             $table->string('item_name');
             $table->bigInteger('unit_price');
             $table->integer('quantity')->default(1);
+            $table->integer('guests_per_unit')->default(1);
+            $table->integer('guest_count')->default(1);
             $table->bigInteger('subtotal');
             $table->timestampsTz();
 
-            $table->index(['wahana_id', 'created_at']);
+            $table->index(['ticket_type_id', 'created_at']);
         });
 
-        DB::statement('ALTER TABLE transaction_items ADD CONSTRAINT chk_tx_items_math CHECK (unit_price >= 0 AND quantity > 0 AND subtotal = unit_price * quantity)');
+        DB::statement('ALTER TABLE transaction_items ADD CONSTRAINT chk_tx_items_math CHECK (unit_price >= 0 AND quantity > 0 AND guests_per_unit > 0 AND guest_count = quantity * guests_per_unit AND subtotal = unit_price * quantity)');
 
         Schema::create('wallet_ledger', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -92,6 +94,25 @@ return new class extends Migration
         });
 
         DB::statement('ALTER TABLE refunds ADD CONSTRAINT chk_refunds_amount_pos CHECK (amount > 0)');
+
+        Schema::create('expenses', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('expense_number', 48)->unique();
+            $table->string('category', 40);
+            $table->string('title');
+            $table->bigInteger('amount');
+            $table->string('payment_method', 20)->default('cash');
+            $table->timestampTz('spent_at');
+            $table->text('notes')->nullable();
+            $table->foreignUuid('actor_user_id')->constrained('users')->restrictOnDelete();
+            $table->timestampsTz();
+
+            $table->index(['spent_at']);
+            $table->index(['category', 'spent_at']);
+            $table->index(['actor_user_id', 'spent_at']);
+        });
+
+        DB::statement('ALTER TABLE expenses ADD CONSTRAINT chk_expenses_amount_pos CHECK (amount > 0)');
 
         Schema::create('idempotency_keys', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -158,6 +179,7 @@ return new class extends Migration
 
         Schema::dropIfExists('audit_logs');
         Schema::dropIfExists('idempotency_keys');
+        Schema::dropIfExists('expenses');
         Schema::dropIfExists('refunds');
         Schema::dropIfExists('wallet_ledger');
         Schema::dropIfExists('transaction_items');

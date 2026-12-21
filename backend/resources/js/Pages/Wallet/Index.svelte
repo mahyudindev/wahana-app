@@ -87,7 +87,7 @@
             {#if recentLedger.length === 0}
                 <EmptyState
                     title="Ledger masih kosong"
-                    description="Mutasi saldo dari top-up dan tap wahana di Flutter POS akan tampil otomatis di sini."
+                    description="Mutasi saldo dari top-up dan tiket masuk akan tampil otomatis di sini."
                 />
             {:else}
                 <div tabindex="0" role="region" aria-label="Tabel buku besar wallet" class="overflow-x-auto">

@@ -24,7 +24,7 @@
 
     const txTypeOptions = [
         { value: '', label: 'Semua Tipe' },
-        { value: 'PLAY_CHARGE', label: 'Main Wahana' },
+        { value: 'ENTRY_CHARGE', label: 'Tiket Masuk' },
         { value: 'TOPUP', label: 'Top-Up Saldo' },
         { value: 'CARD_ISSUANCE', label: 'Biaya Kartu Baru' },
         { value: 'CARD_REPLACEMENT', label: 'Ganti Kartu Hilang' },
@@ -98,7 +98,7 @@
                                 <Table.Head>Waktu (WIB)</Table.Head>
                                 <Table.Head>Tipe</Table.Head>
                                 <Table.Head>Member</Table.Head>
-                                <Table.Head>Detail / Wahana</Table.Head>
+                                <Table.Head>Detail / Tiket</Table.Head>
                                 <Table.Head>Staf / Terminal</Table.Head>
                                 <Table.Head class="text-right">Nominal</Table.Head>
                                 <Table.Head class="text-right">Status</Table.Head>

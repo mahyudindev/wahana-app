@@ -68,7 +68,7 @@ class ReceiptData {
   final String staffName;
   final String? footer;
 
-  factory ReceiptData.fromPlayJson(
+  factory ReceiptData.fromEntryJson(
     Map<String, dynamic> json,
     String playgroundName,
     String footer,
@@ -76,14 +76,15 @@ class ReceiptData {
     final tx = json['transaction'] as Map<String, dynamic>;
     final item = json['item'] as Map<String, dynamic>;
     final member = json['member'] as Map<String, dynamic>;
+    final guests = item['guest_count'] ?? item['quantity'];
     return ReceiptData(
       playgroundName: playgroundName,
       transactionNumber: tx['transaction_number'] as String,
-      type: 'MAIN WAHANA',
+      type: 'TIKET MASUK',
       transactedAtWib: (tx['transacted_at_wib'] ?? tx['transacted_at']) as String,
       memberName: member['full_name'] as String,
       maskedPhone: (member['masked_phone'] ?? '-') as String,
-      description: '${item['name']} x${item['quantity']}',
+      description: '${item['name']} x${item['quantity']} ($guests org)',
       amount: (tx['total_amount'] as num).toInt(),
       balanceBefore: (json['balance_before'] as num).toInt(),
       balanceAfter: (json['balance_after'] as num).toInt(),

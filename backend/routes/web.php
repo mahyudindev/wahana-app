@@ -3,13 +3,14 @@
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DeviceController;
+use App\Http\Controllers\Web\ExpenseController;
 use App\Http\Controllers\Web\MemberController;
 use App\Http\Controllers\Web\ReportController;
 use App\Http\Controllers\Web\SettingController;
 use App\Http\Controllers\Web\ShiftController;
 use App\Http\Controllers\Web\StaffController;
+use App\Http\Controllers\Web\TicketController;
 use App\Http\Controllers\Web\TransactionController;
-use App\Http\Controllers\Web\WahanaController;
 use App\Http\Controllers\Web\WalletController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,18 +26,18 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Shifts (read-only monitoring; open/close shifts happen in Flutter POS)
+    // Shifts (monitoring)
     Route::middleware('role:owner,admin,supervisor,cashier,auditor')->group(function () {
         Route::get('/shifts', [ShiftController::class, 'index'])->name('shifts.index');
     });
 
-    // Members & Cards (read-only monitoring; registration & card changes happen in Flutter POS)
+    // Members & Cards (monitoring)
     Route::middleware('role:owner,admin,supervisor,cashier,auditor')->group(function () {
         Route::get('/members', [MemberController::class, 'index'])->name('members.index');
         Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
     });
 
-    // Wallet & Ledger (read-only monitoring; top-up & adjustments happen in Flutter POS)
+    // Wallet & Ledger (monitoring + integrity check)
     Route::middleware('role:owner,admin,supervisor,cashier,auditor')->group(function () {
         Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
     });
@@ -44,19 +45,30 @@ Route::middleware('auth')->group(function () {
         Route::post('/wallet/reconcile', [WalletController::class, 'reconcile'])->name('wallet.reconcile');
     });
 
-    // Transactions (read-only monitoring; play charges & refunds happen in Flutter POS)
+    // Transactions (monitoring)
     Route::middleware('role:owner,admin,supervisor,cashier,operator,auditor')->group(function () {
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     });
 
-    // Wahana
+    // Ticket Packages & Entry Pricing
     Route::middleware('role:owner,admin,supervisor,cashier,operator,auditor')->group(function () {
-        Route::get('/wahana', [WahanaController::class, 'index'])->name('wahana.index');
+        Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
     });
     Route::middleware('role:owner,admin')->group(function () {
-        Route::post('/wahana', [WahanaController::class, 'store'])->name('wahana.store');
-        Route::patch('/wahana/{wahana}', [WahanaController::class, 'update'])->name('wahana.update');
-        Route::post('/wahana/categories', [WahanaController::class, 'storeCategory'])->name('wahana.categories.store');
+        Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
+        Route::patch('/tickets/{ticket}', [TicketController::class, 'update'])->name('tickets.update');
+    });
+
+    // Operational Expenses
+    Route::middleware('role:owner,admin,supervisor,auditor')->group(function () {
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+    });
+    Route::middleware('role:owner,admin,supervisor')->group(function () {
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::patch('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+    });
+    Route::middleware('role:owner,admin')->group(function () {
+        Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
     });
 
     // Reports & PDF/Excel/CSV Exports
@@ -74,7 +86,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
     });
 
-    // Devices (Owner, Admin, Supervisor view)
+    // Devices
     Route::middleware('role:owner,admin,supervisor')->group(function () {
         Route::get('/devices', [DeviceController::class, 'index'])->name('devices.index');
     });

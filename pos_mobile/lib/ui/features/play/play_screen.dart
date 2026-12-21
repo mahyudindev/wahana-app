@@ -23,7 +23,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(playControllerProvider.notifier).loadWahana();
+      ref.read(playControllerProvider.notifier).loadTickets();
       final nfc = ref.read(nfcServiceProvider);
       nfc.startReader();
       _nfcSub = nfc.uidStream.listen((uid) {
@@ -55,7 +55,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(flex: 6, child: _buildWahanaSection(play, controller)),
+                Expanded(flex: 6, child: _buildTicketSection(play, controller)),
                 const SizedBox(width: 16),
                 Expanded(
                   flex: 5,
@@ -73,7 +73,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildWahanaSection(play, controller, shrinkWrap: true),
+              _buildTicketSection(play, controller, shrinkWrap: true),
               const SizedBox(height: 16),
               _buildCheckoutSection(context, play, controller),
             ],
@@ -83,24 +83,24 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
     );
   }
 
-  Widget _buildWahanaSection(
+  Widget _buildTicketSection(
     PlayState play,
     PlayController controller, {
     bool shrinkWrap = false,
   }) {
-    if (play.isLoadingWahana) {
+    if (play.isLoadingTickets) {
       return const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()));
     }
 
-    if (play.wahanaList.isEmpty) {
+    if (play.ticketList.isEmpty) {
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              const Text('Belum ada wahana aktif tersedia.', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text('Belum ada paket / tiket aktif.', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: controller.loadWahana, child: const Text('Muat Ulang Wahana')),
+              OutlinedButton(onPressed: controller.loadTickets, child: const Text('Muat Ulang Paket')),
             ],
           ),
         ),
@@ -111,17 +111,17 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       shrinkWrap: shrinkWrap,
       physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 240,
+        maxCrossAxisExtent: 260,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        mainAxisExtent: 132,
+        mainAxisExtent: 136,
       ),
-      itemCount: play.wahanaList.length,
+      itemCount: play.ticketList.length,
       itemBuilder: (context, index) {
-        final w = play.wahanaList[index];
-        final selected = play.selectedWahana?.id == w.id;
+        final t = play.ticketList[index];
+        final selected = play.selectedTicket?.id == t.id;
         return InkWell(
-          onTap: () => controller.selectWahana(w),
+          onTap: () => controller.selectTicket(t),
           borderRadius: BorderRadius.circular(12),
           child: Container(
             padding: const EdgeInsets.all(14),
@@ -138,7 +138,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  w.code,
+                  '${t.code} · ${t.guestsPerUnit} org',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -147,7 +147,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
                 ),
                 Flexible(
                   child: Text(
-                    w.name,
+                    t.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -158,7 +158,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
                   ),
                 ),
                 Text(
-                  PosFormatters.idr(w.effectivePrice),
+                  PosFormatters.idr(t.effectivePrice),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -176,7 +176,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('1. Pilih Wahana', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          const Text('1. Pilih Paket / Tiket Masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           grid,
         ],
@@ -189,8 +189,8 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('1. Pilih Wahana', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            IconButton(onPressed: controller.loadWahana, icon: const Icon(Icons.refresh), tooltip: 'Refresh wahana'),
+            const Text('1. Pilih Paket / Tiket Masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            IconButton(onPressed: controller.loadTickets, icon: const Icon(Icons.refresh), tooltip: 'Refresh paket'),
           ],
         ),
         const SizedBox(height: 8),
@@ -200,9 +200,9 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   }
 
   Widget _buildCheckoutSection(BuildContext context, PlayState play, PlayController controller) {
-    final wahana = play.selectedWahana;
+    final ticket = play.selectedTicket;
     final lookup = play.lookup;
-    final total = (wahana?.effectivePrice ?? 0) * play.quantity;
+    final total = (ticket?.effectivePrice ?? 0) * play.quantity;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -352,13 +352,13 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
                   ),
                   const SizedBox(height: 14),
                   FilledButton(
-                    onPressed: (wahana == null || play.isCharging || play.isTimeoutPending)
+                    onPressed: (ticket == null || play.isCharging || play.isTimeoutPending)
                         ? null
                         : () => controller.confirmCharge(keepCardForNextTap: true),
                     child: Text(
                       play.isCharging
                           ? 'Memproses Tagihan...'
-                          : 'Potong Saldo ${PosFormatters.idr(total)} (${wahana?.name ?? '-'})',
+                          : 'Potong Saldo ${PosFormatters.idr(total)} (${ticket?.name ?? '-'})',
                     ),
                   ),
                 ],

@@ -6,9 +6,8 @@ use App\Enums\DeviceStatus;
 use App\Enums\UserRole;
 use App\Models\PosDevice;
 use App\Models\Setting;
+use App\Models\TicketType;
 use App\Models\User;
-use App\Models\Wahana;
-use App\Models\WahanaCategory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -70,7 +69,7 @@ class DatabaseSeeder extends Seeder
         User::query()->firstOrCreate(
             ['email' => 'operator@playground.id'],
             [
-                'name' => 'Operator Wahana',
+                'name' => 'Operator Gate',
                 'phone' => '081100000005',
                 'role' => UserRole::Operator,
                 'status' => 'active',
@@ -78,25 +77,41 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $catSoftplay = WahanaCategory::query()->firstOrCreate(
-            ['slug' => 'softplay'],
-            ['name' => 'Softplay & Mandi Bola', 'display_order' => 1, 'is_active' => true]
-        );
-
-        $catArcade = WahanaCategory::query()->firstOrCreate(
-            ['slug' => 'wahana-ketangkasan'],
-            ['name' => 'Wahana Ketangkasan & Trampolin', 'display_order' => 2, 'is_active' => true]
-        );
-
-        $wahanaSeed = [
-            ['code' => 'WHN-001', 'name' => 'Istana Balon & Mandi Bola', 'category_id' => $catSoftplay->id, 'price' => 25000, 'weekend_price' => 35000, 'duration_minutes' => 60, 'display_order' => 1],
-            ['code' => 'WHN-002', 'name' => 'Trampolin Arena', 'category_id' => $catArcade->id, 'price' => 30000, 'weekend_price' => 40000, 'duration_minutes' => 45, 'display_order' => 2],
-            ['code' => 'WHN-003', 'name' => 'Perosotan Pelangi', 'category_id' => $catSoftplay->id, 'price' => 15000, 'weekend_price' => 20000, 'duration_minutes' => 30, 'display_order' => 3],
-            ['code' => 'WHN-004', 'name' => 'Kereta Mini Anak', 'category_id' => $catArcade->id, 'price' => 10000, 'weekend_price' => 15000, 'duration_minutes' => 10, 'display_order' => 4],
+        $ticketSeed = [
+            [
+                'code' => 'TKT-ANAK',
+                'name' => 'Tiket Anak All-In',
+                'description' => 'Akses seluruh wahana playground untuk 1 anak.',
+                'price' => 35000,
+                'weekend_price' => 45000,
+                'duration_minutes' => 120,
+                'guests_per_unit' => 1,
+                'display_order' => 1,
+            ],
+            [
+                'code' => 'TKT-DEWASA',
+                'name' => 'Tiket Pendamping / Dewasa',
+                'description' => 'Akses masuk area playground untuk 1 orang dewasa pendamping.',
+                'price' => 15000,
+                'weekend_price' => 20000,
+                'duration_minutes' => 120,
+                'guests_per_unit' => 1,
+                'display_order' => 2,
+            ],
+            [
+                'code' => 'TKT-PAKET',
+                'name' => 'Paket Keluarga (1 Anak + 1 Dewasa)',
+                'description' => 'Akses seluruh wahana untuk 1 anak dan 1 pendamping.',
+                'price' => 45000,
+                'weekend_price' => 60000,
+                'duration_minutes' => 120,
+                'guests_per_unit' => 2,
+                'display_order' => 3,
+            ],
         ];
 
-        foreach ($wahanaSeed as $item) {
-            Wahana::query()->firstOrCreate(
+        foreach ($ticketSeed as $item) {
+            TicketType::query()->firstOrCreate(
                 ['code' => $item['code']],
                 [...$item, 'status' => 'active', 'created_by' => $owner->id, 'updated_by' => $owner->id]
             );

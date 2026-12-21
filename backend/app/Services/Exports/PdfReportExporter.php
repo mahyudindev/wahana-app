@@ -30,9 +30,8 @@ class PdfReportExporter
             'generatedBy' => $generatedBy,
             'generatedAtWib' => now()->setTimezone('Asia/Jakarta')->format('d/m/Y H:i:s').' WIB',
             'overview' => $this->reports->overview($period['from_utc'], $period['to_utc'], $filters),
-            'daily' => $this->reports->dailySeries($period['from_utc'], $period['to_utc'], $filters),
-            'wahana' => $this->reports->wahanaBreakdown($period['from_utc'], $period['to_utc'], $filters),
-            'shifts' => $this->reports->cashierShifts($period['from_utc'], $period['to_utc']),
+            'tickets' => $this->reports->ticketBreakdown($period['from_utc'], $period['to_utc'], $filters),
+            'expenses' => $this->reports->expenseRowsForExport($period['from_utc'], $period['to_utc'], $filters, 150),
             'transactions' => $this->reports->transactionRowsForExport($period['from_utc'], $period['to_utc'], $filters, 150),
         ])->setPaper('a4', 'portrait');
 

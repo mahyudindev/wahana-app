@@ -23,7 +23,7 @@ class FinancialLedgerAndIdempotencyTest extends TestCase
         $cashier = $this->createStaff(UserRole::Cashier);
         $operator = $this->createStaff(UserRole::Operator);
         $paired = $this->createPairedDevice($supervisor, 'POS-PLAY');
-        $wahana = $this->createWahana(price: 25000, weekendPrice: 25000);
+        $ticket = $this->createTicket(price: 25000, weekendPrice: 25000);
         $this->ensureSettings(['card_issuance_fee' => 0]);
 
         Sanctum::actingAs($cashier);
@@ -82,9 +82,9 @@ class FinancialLedgerAndIdempotencyTest extends TestCase
         $tap1 = $this->withHeaders([
             ...$paired['headers'],
             'Idempotency-Key' => $tap1Key,
-        ])->postJson('/api/v1/transactions/play', [
+        ])->postJson('/api/v1/transactions/entry', [
             'card_uid' => '11223344',
-            'wahana_id' => $wahana->id,
+            'ticket_type_id' => $ticket->id,
         ])->assertCreated();
 
         $this->assertSame(75000, $tap1->json('data.balance_after'));
@@ -99,20 +99,20 @@ class FinancialLedgerAndIdempotencyTest extends TestCase
         $tap2 = $this->withHeaders([
             ...$paired['headers'],
             'Idempotency-Key' => $tap2Key,
-        ])->postJson('/api/v1/transactions/play', [
+        ])->postJson('/api/v1/transactions/entry', [
             'card_uid' => '11223344',
-            'wahana_id' => $wahana->id,
+            'ticket_type_id' => $ticket->id,
         ])->assertCreated();
 
         $this->assertSame(50000, $tap2->json('data.balance_after'));
 
-        // Play charge with quantity = 3 (needs 75,000, has 50,000) -> 422 INSUFFICIENT_BALANCE
+        // Entry charge with quantity = 3 (needs 75,000, has 50,000) -> 422 INSUFFICIENT_BALANCE
         $this->withHeaders([
             ...$paired['headers'],
             'Idempotency-Key' => (string) Str::uuid7(),
-        ])->postJson('/api/v1/transactions/play', [
+        ])->postJson('/api/v1/transactions/entry', [
             'card_uid' => '11223344',
-            'wahana_id' => $wahana->id,
+            'ticket_type_id' => $ticket->id,
             'quantity' => 3,
         ])->assertStatus(422)->assertJsonPath('error.code', 'INSUFFICIENT_BALANCE');
 

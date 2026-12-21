@@ -22,6 +22,10 @@ return new class extends Migration
             $table->bigInteger('daily_spend_limit_per_card')->default(2000000);
             $table->string('min_app_version', 32)->default('1.0.0');
             $table->boolean('allow_manual_noncash_topup')->default(true);
+            $table->string('default_printer_mode', 24)->default('bluetooth');
+            $table->smallInteger('receipt_paper_width')->default(58);
+            $table->boolean('auto_print_receipt')->default(true);
+            $table->smallInteger('receipt_copies')->default(1);
             $table->timestampsTz();
         });
 

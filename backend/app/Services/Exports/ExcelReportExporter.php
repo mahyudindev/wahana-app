@@ -26,15 +26,15 @@ class ExcelReportExporter
         $settings = Setting::current();
         $overview = $this->reports->overview($period['from_utc'], $period['to_utc'], $filters);
         $daily = $this->reports->dailySeries($period['from_utc'], $period['to_utc'], $filters);
-        $wahana = $this->reports->wahanaBreakdown($period['from_utc'], $period['to_utc'], $filters);
-        $shifts = $this->reports->cashierShifts($period['from_utc'], $period['to_utc']);
+        $tickets = $this->reports->ticketBreakdown($period['from_utc'], $period['to_utc'], $filters);
+        $expenses = $this->reports->expenseRowsForExport($period['from_utc'], $period['to_utc'], $filters);
         $transactions = $this->reports->transactionRowsForExport($period['from_utc'], $period['to_utc'], $filters);
 
         $spreadsheet = new Spreadsheet;
         $this->buildSummarySheet($spreadsheet->getActiveSheet(), $settings->playground_name, $period, $overview, $daily);
-        $this->buildWahanaSheet($spreadsheet->createSheet(), $wahana);
-        $this->buildShiftSheet($spreadsheet->createSheet(), $shifts);
         $this->buildTransactionSheet($spreadsheet->createSheet(), $transactions);
+        $this->buildExpenseSheet($spreadsheet->createSheet(), $expenses);
+        $this->buildTicketSheet($spreadsheet->createSheet(), $tickets);
 
         $filename = "laporan-playground-{$period['from_wib']}-sd-{$period['to_wib']}.xlsx";
 
@@ -48,27 +48,27 @@ class ExcelReportExporter
 
     /**
      * @param  array<string, mixed>  $period
-     * @param  array<string, mixed>  $overview
+     * @param  array<string, int>  $overview
      * @param  list<array<string, mixed>>  $daily
      */
     private function buildSummarySheet(Worksheet $sheet, string $title, array $period, array $overview, array $daily): void
     {
-        $sheet->setTitle('Ringkasan KPI');
-        $sheet->setCellValue('A1', "{$title} - Laporan Keuangan & Operasional");
+        $sheet->setTitle('Ringkasan Laporan');
+        $sheet->setCellValue('A1', "{$title} - Ringkasan Laporan Keuangan");
         $sheet->setCellValue('A2', "Periode (WIB): {$period['from_wib']} s/d {$period['to_wib']}");
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
 
         $kpis = [
-            ['Pendapatan Bermain Kotor (Gross Play Revenue)', $overview['gross_play_revenue']],
+            ['Pendapatan Tiket Masuk Kotor', $overview['gross_ticket_revenue']],
             ['Total Refund / Reversal', $overview['refund_total']],
-            ['Pendapatan Bermain Bersih (Net Play Revenue)', $overview['net_play_revenue']],
-            ['Pendapatan Biaya Kartu (Issuance & Penggantian)', $overview['card_fee_revenue']],
+            ['Pendapatan Tiket Masuk Bersih', $overview['net_ticket_revenue']],
+            ['Pendapatan Biaya Kartu', $overview['card_fee_revenue']],
+            ['Total Pengeluaran Operasional', $overview['total_expenses']],
+            ['Laba Bersih Operasional (Tiket + Kartu - Pengeluaran)', $overview['operating_net_income']],
             ['Volume Top-Up Wallet (Kewajiban / Liability)', $overview['topup_volume']],
-            ['Kas Tunai Diterima (Top-Up + Biaya Kartu)', $overview['cash_collected']],
-            ['Non-Tunai Diterima', $overview['noncash_collected']],
-            ['Total Saldo Wallet Member Mengendap (Liability)', $overview['outstanding_wallet_liability']],
-            ['Jumlah Transaksi Bermain', $overview['play_count']],
-            ['Jumlah Transaksi Top-Up', $overview['topup_count']],
+            ['Total Saldo Wallet Mengendap (Liability)', $overview['outstanding_wallet_liability']],
+            ['Total Pengunjung Masuk (Orang)', $overview['guest_count']],
+            ['Jumlah Transaksi Masuk', $overview['entry_count']],
         ];
 
         $row = 4;
@@ -85,81 +85,27 @@ class ExcelReportExporter
 
         $dailyStart = 16;
         $sheet->setCellValue("A{$dailyStart}", 'Tanggal (WIB)')
-            ->setCellValue("B{$dailyStart}", 'Play Revenue')
+            ->setCellValue("B{$dailyStart}", 'Pendapatan Tiket')
             ->setCellValue("C{$dailyStart}", 'Refund')
-            ->setCellValue("D{$dailyStart}", 'Net Play Revenue')
-            ->setCellValue("E{$dailyStart}", 'Biaya Kartu')
-            ->setCellValue("F{$dailyStart}", 'Volume Top-Up')
-            ->setCellValue("G{$dailyStart}", 'Jumlah Tx');
+            ->setCellValue("D{$dailyStart}", 'Biaya Kartu')
+            ->setCellValue("E{$dailyStart}", 'Pengeluaran')
+            ->setCellValue("F{$dailyStart}", 'Laba Bersih')
+            ->setCellValue("G{$dailyStart}", 'Volume Top-Up');
         $this->styleHeaderRow($sheet, "A{$dailyStart}:G{$dailyStart}");
 
         foreach ($daily as $i => $d) {
             $r = $dailyStart + 1 + $i;
             $sheet->setCellValue("A{$r}", $d['date'])
-                ->setCellValue("B{$r}", $d['play_revenue'])
+                ->setCellValue("B{$r}", $d['ticket_revenue'])
                 ->setCellValue("C{$r}", $d['refund_total'])
-                ->setCellValue("D{$r}", $d['net_play_revenue'])
-                ->setCellValue("E{$r}", $d['card_fee_revenue'])
-                ->setCellValue("F{$r}", $d['topup_volume'])
-                ->setCellValue("G{$r}", $d['tx_count']);
-            $sheet->getStyle("B{$r}:F{$r}")->getNumberFormat()->setFormatCode(self::CURRENCY_FORMAT);
+                ->setCellValue("D{$r}", $d['card_fee_revenue'])
+                ->setCellValue("E{$r}", $d['expenses'])
+                ->setCellValue("F{$r}", $d['operating_net'])
+                ->setCellValue("G{$r}", $d['topup_volume']);
+            $sheet->getStyle("B{$r}:G{$r}")->getNumberFormat()->setFormatCode(self::CURRENCY_FORMAT);
         }
 
         $this->autoSizeColumns($sheet, 'A', 'G');
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $wahana
-     */
-    private function buildWahanaSheet(Worksheet $sheet, array $wahana): void
-    {
-        $sheet->setTitle('Pendapatan Wahana');
-        $sheet->fromArray(['Kode Wahana', 'Nama Wahana', 'Jumlah Transaksi', 'Jumlah Pengunjung', 'Pendapatan'], null, 'A1');
-        $this->styleHeaderRow($sheet, 'A1:E1');
-
-        foreach ($wahana as $i => $w) {
-            $r = $i + 2;
-            $sheet->setCellValue("A{$r}", $w['wahana_code'])
-                ->setCellValue("B{$r}", $w['wahana_name'])
-                ->setCellValue("C{$r}", $w['tx_count'])
-                ->setCellValue("D{$r}", $w['guest_count'])
-                ->setCellValue("E{$r}", $w['gross_revenue']);
-            $sheet->getStyle("E{$r}")->getNumberFormat()->setFormatCode(self::CURRENCY_FORMAT);
-        }
-
-        $this->autoSizeColumns($sheet, 'A', 'E');
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $shifts
-     */
-    private function buildShiftSheet(Worksheet $sheet, array $shifts): void
-    {
-        $sheet->setTitle('Shift & Rekonsiliasi Kas');
-        $sheet->fromArray([
-            'No. Shift', 'Kasir', 'Terminal', 'Status', 'Modal Awal',
-            'Top-Up Tunai', 'Biaya Kartu Tunai', 'Kas Seharusnya', 'Kas Fisik', 'Selisih', 'Dibuka (WIB)', 'Ditutup (WIB)',
-        ], null, 'A1');
-        $this->styleHeaderRow($sheet, 'A1:L1');
-
-        foreach ($shifts as $i => $s) {
-            $r = $i + 2;
-            $sheet->setCellValue("A{$r}", $s['shift_number'])
-                ->setCellValue("B{$r}", $s['cashier_name'])
-                ->setCellValue("C{$r}", $s['device_name'])
-                ->setCellValue("D{$r}", strtoupper($s['status']))
-                ->setCellValue("E{$r}", $s['opening_cash'])
-                ->setCellValue("F{$r}", $s['cash_topup_total'])
-                ->setCellValue("G{$r}", $s['card_fee_cash_total'])
-                ->setCellValue("H{$r}", $s['expected_cash'] ?? 0)
-                ->setCellValue("I{$r}", $s['actual_cash'] ?? 0)
-                ->setCellValue("J{$r}", $s['cash_variance'] ?? 0)
-                ->setCellValue("K{$r}", $s['opened_at_wib'])
-                ->setCellValue("L{$r}", $s['closed_at_wib'] ?? '-');
-            $sheet->getStyle("E{$r}:J{$r}")->getNumberFormat()->setFormatCode(self::CURRENCY_FORMAT);
-        }
-
-        $this->autoSizeColumns($sheet, 'A', 'L');
     }
 
     /**
@@ -167,7 +113,7 @@ class ExcelReportExporter
      */
     private function buildTransactionSheet(Worksheet $sheet, array $transactions): void
     {
-        $sheet->setTitle('Detail Transaksi');
+        $sheet->setTitle('Laporan Transaksi');
         $sheet->fromArray([
             'No. Transaksi', 'Waktu (WIB)', 'Tipe', 'Metode', 'Nominal', 'Kode Member', 'Nama Member', 'Staf', 'Terminal', 'Catatan',
         ], null, 'A1');
@@ -191,11 +137,61 @@ class ExcelReportExporter
         $this->autoSizeColumns($sheet, 'A', 'J');
     }
 
+    /**
+     * @param  list<array<string, mixed>>  $expenses
+     */
+    private function buildExpenseSheet(Worksheet $sheet, array $expenses): void
+    {
+        $sheet->setTitle('Laporan Pengeluaran');
+        $sheet->fromArray([
+            'No. Pengeluaran', 'Waktu (WIB)', 'Kategori', 'Judul', 'Metode', 'Nominal', 'Dicatat Oleh', 'Catatan',
+        ], null, 'A1');
+        $this->styleHeaderRow($sheet, 'A1:H1');
+
+        foreach ($expenses as $i => $e) {
+            $r = $i + 2;
+            $sheet->setCellValue("A{$r}", $e['expense_number'])
+                ->setCellValue("B{$r}", $e['spent_at_wib'])
+                ->setCellValue("C{$r}", $e['category_label'])
+                ->setCellValue("D{$r}", $e['title'])
+                ->setCellValue("E{$r}", $e['payment_method'])
+                ->setCellValue("F{$r}", $e['amount'])
+                ->setCellValue("G{$r}", $e['staff_name'])
+                ->setCellValue("H{$r}", $e['notes']);
+            $sheet->getStyle("F{$r}")->getNumberFormat()->setFormatCode(self::CURRENCY_FORMAT);
+        }
+
+        $this->autoSizeColumns($sheet, 'A', 'H');
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $tickets
+     */
+    private function buildTicketSheet(Worksheet $sheet, array $tickets): void
+    {
+        $sheet->setTitle('Paket & Tiket');
+        $sheet->fromArray(['Kode', 'Nama Paket / Tiket', 'Transaksi', 'Unit Terjual', 'Total Pengunjung', 'Pendapatan'], null, 'A1');
+        $this->styleHeaderRow($sheet, 'A1:F1');
+
+        foreach ($tickets as $i => $t) {
+            $r = $i + 2;
+            $sheet->setCellValue("A{$r}", $t['ticket_code'])
+                ->setCellValue("B{$r}", $t['ticket_name'])
+                ->setCellValue("C{$r}", $t['tx_count'])
+                ->setCellValue("D{$r}", $t['qty_sold'])
+                ->setCellValue("E{$r}", $t['guest_count'])
+                ->setCellValue("F{$r}", $t['gross_revenue']);
+            $sheet->getStyle("F{$r}")->getNumberFormat()->setFormatCode(self::CURRENCY_FORMAT);
+        }
+
+        $this->autoSizeColumns($sheet, 'A', 'F');
+    }
+
     private function styleHeaderRow(Worksheet $sheet, string $range): void
     {
         $sheet->getStyle($range)->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0B1030']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '12417C']],
             'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
         ]);
     }

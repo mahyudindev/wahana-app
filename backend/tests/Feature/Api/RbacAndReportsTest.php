@@ -21,12 +21,13 @@ class RbacAndReportsTest extends TestCase
         $cashier = $this->createStaff(UserRole::Cashier);
         $operator = $this->createStaff(UserRole::Operator);
         $paired = $this->createPairedDevice($owner, 'POS-RPT');
-        $wahana = $this->createWahana(price: 30000, weekendPrice: 30000);
+        $ticket = $this->createTicket(price: 30000, weekendPrice: 30000, guestsPerUnit: 2);
         $this->ensureSettings(['card_issuance_fee' => 10000]);
 
-        // Operator cannot register member, top up, create wahana, or view reports
+        // Operator cannot register member, top up, create ticket, record expense, or view reports
         Sanctum::actingAs($operator);
-        $this->postJson('/api/v1/wahana', ['code' => 'X', 'name' => 'X', 'price' => 1000])->assertForbidden();
+        $this->postJson('/api/v1/tickets', ['code' => 'X', 'name' => 'X', 'price' => 1000])->assertForbidden();
+        $this->postJson('/api/v1/expenses', ['category' => 'operasional', 'title' => 'X', 'amount' => 1000, 'payment_method' => 'cash'])->assertForbidden();
         $this->getJson('/api/v1/reports/overview')->assertForbidden();
         $this->postJson('/api/v1/wallet/topups', ['card_uid' => 'AABBCCDD', 'amount' => 10000, 'payment_method' => 'cash'])->assertForbidden();
 
@@ -53,28 +54,39 @@ class RbacAndReportsTest extends TestCase
             'payment_method' => 'cash',
         ])->assertCreated();
 
-        // Operator plays once (30,000)
+        // Operator charges 1 package (30,000, 2 guests)
         Sanctum::actingAs($operator);
-        $playRes = $this->withHeaders([
+        $entryRes = $this->withHeaders([
             ...$paired['headers'],
             'Idempotency-Key' => (string) Str::uuid7(),
-        ])->postJson('/api/v1/transactions/play', [
+        ])->postJson('/api/v1/transactions/entry', [
             'card_uid' => 'DEADBEEF',
-            'wahana_id' => $wahana->id,
+            'ticket_type_id' => $ticket->id,
         ])->assertCreated();
 
-        $playTxId = $playRes->json('data.transaction.id');
+        $entryTxId = $entryRes->json('data.transaction.id');
+        $this->assertSame(2, $entryRes->json('data.item.guest_count'));
 
         // Cashier cannot approve refund
         Sanctum::actingAs($cashier);
-        $this->postJson("/api/v1/transactions/{$playTxId}/refund", ['reason' => 'Test', 'pin' => '123456'])->assertForbidden();
+        $this->postJson("/api/v1/transactions/{$entryTxId}/refund", ['reason' => 'Test', 'pin' => '123456'])->assertForbidden();
 
-        // Owner checks accounting separation in overview report
+        // Owner records Rp 15,000 expense & checks accounting separation in overview report
         Sanctum::actingAs($owner);
+        $this->postJson('/api/v1/expenses', [
+            'category' => 'perlengkapan',
+            'title' => 'Tisu & Sabun',
+            'amount' => 15000,
+            'payment_method' => 'cash',
+        ])->assertCreated();
+
         $overview = $this->getJson('/api/v1/reports/overview?period=today')->assertOk();
-        $overview->assertJsonPath('data.overview.gross_play_revenue', 30000)
-            ->assertJsonPath('data.overview.net_play_revenue', 30000)
+        $overview->assertJsonPath('data.overview.gross_ticket_revenue', 30000)
+            ->assertJsonPath('data.overview.net_ticket_revenue', 30000)
             ->assertJsonPath('data.overview.card_fee_revenue', 10000)
+            ->assertJsonPath('data.overview.total_expenses', 15000)
+            ->assertJsonPath('data.overview.operating_net_income', 25000)
+            ->assertJsonPath('data.overview.guest_count', 2)
             ->assertJsonPath('data.overview.topup_volume', 100000)
             ->assertJsonPath('data.overview.outstanding_wallet_liability', 70000)
             ->assertJsonPath('data.overview.cash_collected', 110000);
@@ -91,14 +103,17 @@ class RbacAndReportsTest extends TestCase
         $xlsxContent = $excelRes->streamedContent();
         $this->assertStringStartsWith('PK', $xlsxContent);
 
-        $tmpFile = tempnam(sys_get_temp_dir(), 'wahana_xlsx_');
+        $tmpFile = tempnam(sys_get_temp_dir(), 'playground_xlsx_');
         file_put_contents($tmpFile, $xlsxContent);
         $spreadsheet = IOFactory::load($tmpFile);
         unlink($tmpFile);
 
-        $this->assertSame('Ringkasan KPI', $spreadsheet->getSheet(0)->getTitle());
+        $this->assertSame('Ringkasan Laporan', $spreadsheet->getSheet(0)->getTitle());
+        $this->assertSame('Laporan Transaksi', $spreadsheet->getSheet(1)->getTitle());
+        $this->assertSame('Laporan Pengeluaran', $spreadsheet->getSheet(2)->getTitle());
         $this->assertSame(30000, $spreadsheet->getSheet(0)->getCell('B5')->getValue());
         $this->assertSame(10000, $spreadsheet->getSheet(0)->getCell('B8')->getValue());
-        $this->assertSame(100000, $spreadsheet->getSheet(0)->getCell('B9')->getValue());
+        $this->assertSame(15000, $spreadsheet->getSheet(0)->getCell('B9')->getValue());
+        $this->assertSame(25000, $spreadsheet->getSheet(0)->getCell('B10')->getValue());
     }
 }

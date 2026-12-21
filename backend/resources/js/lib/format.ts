@@ -25,7 +25,7 @@ export function newIdempotencyKey(): string {
 export function txTypeLabel(type: string): string {
     const map: Record<string, string> = {
         TOPUP: 'Top-Up Saldo',
-        PLAY_CHARGE: 'Main Wahana',
+        ENTRY_CHARGE: 'Tiket Masuk',
         CARD_ISSUANCE: 'Biaya Kartu Baru',
         CARD_REPLACEMENT: 'Ganti Kartu Hilang',
         REFUND: 'Refund',

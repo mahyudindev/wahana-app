@@ -5,7 +5,7 @@ namespace App\Enums;
 enum TransactionType: string
 {
     case Topup = 'TOPUP';
-    case PlayCharge = 'PLAY_CHARGE';
+    case EntryCharge = 'ENTRY_CHARGE';
     case CardIssuance = 'CARD_ISSUANCE';
     case CardReplacement = 'CARD_REPLACEMENT';
     case Refund = 'REFUND';

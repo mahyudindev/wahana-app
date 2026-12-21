@@ -6,8 +6,8 @@ use App\Enums\DeviceStatus;
 use App\Enums\UserRole;
 use App\Models\PosDevice;
 use App\Models\Setting;
+use App\Models\TicketType;
 use App\Models\User;
-use App\Models\Wahana;
 use Illuminate\Support\Str;
 
 trait CreatesPlaygroundFixtures
@@ -47,13 +47,14 @@ trait CreatesPlaygroundFixtures
         return User::factory()->withRole($role, $pin)->create();
     }
 
-    protected function createWahana(int $price = 25000, ?int $weekendPrice = null, string $status = 'active'): Wahana
+    protected function createTicket(int $price = 35000, ?int $weekendPrice = null, int $guestsPerUnit = 1, string $status = 'active'): TicketType
     {
-        return Wahana::query()->create([
-            'code' => 'WHN-'.strtoupper(Str::random(5)),
-            'name' => 'Arena Bermain '.Str::random(4),
+        return TicketType::query()->create([
+            'code' => 'TKT-'.strtoupper(Str::random(5)),
+            'name' => 'Tiket Masuk '.Str::random(4),
             'price' => $price,
             'weekend_price' => $weekendPrice,
+            'guests_per_unit' => $guestsPerUnit,
             'status' => $status,
             'display_order' => 1,
         ]);

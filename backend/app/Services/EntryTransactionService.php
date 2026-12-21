@@ -11,12 +11,12 @@ use App\Exceptions\DomainException;
 use App\Models\MemberCard;
 use App\Models\PosDevice;
 use App\Models\Setting;
+use App\Models\TicketType;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Models\User;
-use App\Models\Wahana;
 
-class PlayTransactionService
+class EntryTransactionService
 {
     public function __construct(
         private readonly IdempotencyService $idempotency,
@@ -28,26 +28,26 @@ class PlayTransactionService
     /**
      * @return array{status: int, body: array<string, mixed>, replayed: bool}
      */
-    public function chargePlay(
+    public function chargeEntry(
         User $operator,
         string $rawCardUid,
-        string $wahanaId,
+        string $ticketTypeId,
         int $quantity = 1,
         ?PosDevice $device = null,
         ?string $idempotencyKey = null,
     ): array {
         if ($quantity < 1 || $quantity > 20) {
-            throw new DomainException('INVALID_QUANTITY', 'Jumlah tap/tamu harus antara 1 sampai 20.', 422);
+            throw new DomainException('INVALID_QUANTITY', 'Jumlah tiket/tap harus antara 1 sampai 20.', 422);
         }
 
         $uid = CardNormalizer::normalizeUid($rawCardUid);
-        $scopeKey = 'play:'.($device?->id ?? $operator->id);
+        $scopeKey = 'entry:'.($device?->id ?? $operator->id);
 
         return $this->idempotency->run($scopeKey, $idempotencyKey, [
             'uid' => $uid,
-            'wahana_id' => $wahanaId,
+            'ticket_type_id' => $ticketTypeId,
             'quantity' => $quantity,
-        ], function () use ($operator, $uid, $wahanaId, $quantity, $device, $idempotencyKey) {
+        ], function () use ($operator, $uid, $ticketTypeId, $quantity, $device, $idempotencyKey) {
             /** @var MemberCard|null $card */
             $card = MemberCard::query()->with(['member.wallet'])->where('uid', $uid)->first();
             if (! $card) {
@@ -68,18 +68,20 @@ class PlayTransactionService
                 throw new DomainException('MEMBER_SUSPENDED', "Member dalam status {$member->status->value}.", 422);
             }
 
-            /** @var Wahana|null $wahana */
-            $wahana = Wahana::query()->find($wahanaId);
-            if (! $wahana) {
-                throw new DomainException('WAHANA_NOT_FOUND', 'Wahana tidak ditemukan.', 404);
+            /** @var TicketType|null $ticket */
+            $ticket = TicketType::query()->find($ticketTypeId);
+            if (! $ticket) {
+                throw new DomainException('TICKET_NOT_FOUND', 'Paket / tiket tidak ditemukan.', 404);
             }
 
-            if ($wahana->status !== 'active') {
-                throw new DomainException('WAHANA_INACTIVE', 'Wahana sedang nonaktif.', 422);
+            if ($ticket->status !== 'active') {
+                throw new DomainException('TICKET_INACTIVE', 'Paket / tiket sedang nonaktif.', 422);
             }
 
             $now = now();
-            $unitPrice = $wahana->effectivePrice($now);
+            $unitPrice = $ticket->effectivePrice($now);
+            $guestsPerUnit = $ticket->guests_per_unit;
+            $guestCount = $guestsPerUnit * $quantity;
             $totalAmount = $unitPrice * $quantity;
             $wallet = $this->ledger->lockWallet($member->wallet->id);
 
@@ -89,7 +91,7 @@ class PlayTransactionService
 
             $tx = Transaction::query()->create([
                 'transaction_number' => CardNormalizer::generateCode('TRX'),
-                'type' => TransactionType::PlayCharge,
+                'type' => TransactionType::EntryCharge,
                 'status' => 'completed',
                 'member_id' => $member->id,
                 'card_id' => $card->id,
@@ -100,28 +102,30 @@ class PlayTransactionService
                 'payment_method' => PaymentMethod::Wallet,
                 'total_amount' => $totalAmount,
                 'idempotency_key' => $idempotencyKey ? strtolower($idempotencyKey) : null,
-                'notes' => "{$wahana->name} x{$quantity}",
+                'notes' => "{$ticket->name} x{$quantity} ({$guestCount} orang)",
                 'transacted_at' => $now,
             ]);
 
             TransactionItem::query()->create([
                 'transaction_id' => $tx->id,
-                'wahana_id' => $wahana->id,
-                'item_name' => $wahana->name,
+                'ticket_type_id' => $ticket->id,
+                'item_name' => $ticket->name,
                 'unit_price' => $unitPrice,
                 'quantity' => $quantity,
+                'guests_per_unit' => $guestsPerUnit,
+                'guest_count' => $guestCount,
                 'subtotal' => $totalAmount,
             ]);
 
             $entry = $this->ledger->postEntry(
                 $wallet,
                 $tx,
-                LedgerEntryType::PlayCharge,
+                LedgerEntryType::EntryCharge,
                 -$totalAmount,
                 $operator,
                 $shift,
                 $device,
-                "{$wahana->name} (x{$quantity})"
+                "{$ticket->name} (x{$quantity} / {$guestCount} orang)"
             );
 
             return [
@@ -138,10 +142,12 @@ class PlayTransactionService
                             'transacted_at_wib' => $tx->transacted_at->copy()->setTimezone('Asia/Jakarta')->format('d/m/Y H:i:s').' WIB',
                         ],
                         'item' => [
-                            'wahana_id' => $wahana->id,
-                            'name' => $wahana->name,
+                            'ticket_type_id' => $ticket->id,
+                            'name' => $ticket->name,
                             'unit_price' => $unitPrice,
                             'quantity' => $quantity,
+                            'guests_per_unit' => $guestsPerUnit,
+                            'guest_count' => $guestCount,
                             'subtotal' => $totalAmount,
                         ],
                         'member' => [
@@ -170,7 +176,7 @@ class PlayTransactionService
 
         $todayStats = Transaction::query()
             ->where('card_id', $card->id)
-            ->where('type', TransactionType::PlayCharge)
+            ->where('type', TransactionType::EntryCharge)
             ->where('status', 'completed')
             ->where('transacted_at', '>=', $wibTodayStartUtc)
             ->selectRaw('COUNT(*) as tx_count, COALESCE(SUM(total_amount), 0) as total_spent')
@@ -198,7 +204,7 @@ class PlayTransactionService
         if ($device) {
             $recentOtherTerminal = Transaction::query()
                 ->where('card_id', $card->id)
-                ->where('type', TransactionType::PlayCharge)
+                ->where('type', TransactionType::EntryCharge)
                 ->where('pos_device_id', '!=', $device->id)
                 ->where('transacted_at', '>=', now()->subSeconds(10))
                 ->exists();

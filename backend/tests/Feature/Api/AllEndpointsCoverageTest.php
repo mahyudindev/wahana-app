@@ -22,22 +22,34 @@ class AllEndpointsCoverageTest extends TestCase
         $paired = $this->createPairedDevice($owner, 'POS-ALL');
         $this->ensureSettings(['card_issuance_fee' => 0]);
 
-        // Owner manages wahana & devices
+        // Owner manages ticket packages, expenses, & devices
         Sanctum::actingAs($owner);
         $this->getJson('/api/v1/devices')->assertOk();
-        $wahanaRes = $this->postJson('/api/v1/wahana', [
-            'code' => 'WHN-ALL-1',
-            'name' => 'Bom-Bom Car',
+        $ticketRes = $this->postJson('/api/v1/tickets', [
+            'code' => 'TKT-ALL-1',
+            'name' => 'Paket Balita',
             'price' => 20000,
             'weekend_price' => 20000,
+            'guests_per_unit' => 1,
             'status' => 'active',
         ])->assertCreated();
-        $wahanaId = $wahanaRes->json('data.id');
+        $ticketId = $ticketRes->json('data.id');
 
-        $this->patchJson("/api/v1/wahana/{$wahanaId}", [
+        $this->patchJson("/api/v1/tickets/{$ticketId}", [
             'price' => 22000,
             'weekend_price' => 22000,
         ])->assertOk()->assertJsonPath('data.price', 22000);
+
+        $expRes = $this->postJson('/api/v1/expenses', [
+            'category' => 'utilitas',
+            'title' => 'Token Listrik',
+            'amount' => 100000,
+            'payment_method' => 'cash',
+        ])->assertCreated();
+        $expId = $expRes->json('data.id');
+        $this->getJson('/api/v1/expenses')->assertOk();
+        $this->patchJson("/api/v1/expenses/{$expId}", ['amount' => 120000])->assertOk()->assertJsonPath('data.amount', 120000);
+        $this->deleteJson("/api/v1/expenses/{$expId}")->assertOk();
 
         // Cashier opens shift, registers member, edits, suspends/unsuspends, blocks secondary card
         Sanctum::actingAs($cashier);
@@ -86,31 +98,31 @@ class AllEndpointsCoverageTest extends TestCase
         $this->getJson("/api/v1/members/{$memberId}/wallet")->assertOk()->assertJsonPath('data.balance', 50000);
         $this->getJson("/api/v1/members/{$memberId}/wallet/ledger")->assertOk()->assertJsonPath('total', 1);
 
-        // Operator charges play, then Owner reverses it
+        // Operator charges entry ticket, then Owner reverses it
         Sanctum::actingAs($operator);
-        $play = $this->withHeaders([
+        $entry = $this->withHeaders([
             ...$paired['headers'],
             'Idempotency-Key' => (string) Str::uuid7(),
-        ])->postJson('/api/v1/transactions/play', [
+        ])->postJson('/api/v1/transactions/entry', [
             'card_uid' => '01020304',
-            'wahana_id' => $wahanaId,
+            'ticket_type_id' => $ticketId,
         ])->assertCreated();
 
-        $playId = $play->json('data.transaction.id');
-        $this->getJson("/api/v1/transactions/{$playId}")->assertOk();
+        $entryId = $entry->json('data.transaction.id');
+        $this->getJson("/api/v1/transactions/{$entryId}")->assertOk();
 
         Sanctum::actingAs($owner);
         $this->getJson('/api/v1/transactions')->assertOk();
         $this->withHeaders(['Idempotency-Key' => (string) Str::uuid7()])
-            ->postJson("/api/v1/transactions/{$playId}/reverse", [
+            ->postJson("/api/v1/transactions/{$entryId}/reverse", [
                 'reason' => 'Salah input operator',
                 'pin' => '123456',
             ])->assertCreated()->assertJsonPath('data.balance_after', 50000);
 
         // All remaining report endpoints
-        $this->getJson('/api/v1/reports/revenue?period=today')->assertOk();
-        $this->getJson('/api/v1/reports/topups?period=today')->assertOk();
-        $this->getJson('/api/v1/reports/wahana?period=today')->assertOk();
+        $this->getJson('/api/v1/reports/transactions?period=today')->assertOk();
+        $this->getJson('/api/v1/reports/expenses?period=today')->assertOk();
+        $this->getJson('/api/v1/reports/tickets?period=today')->assertOk();
         $this->getJson('/api/v1/reports/cashiers?period=today')->assertOk();
 
         // Auth me & logout

@@ -23,24 +23,32 @@ test.describe('Interactive Controls, Tabs, Modals & Tablet Breakpoint Audit', ()
         await expect(page.locator('[data-slot="popover-content"]')).toBeHidden();
         await page.getByRole('button', { name: 'Bulan Ini' }).click();
 
-        // Wahana create & cancel modal + category modal
-        await page.goto('/wahana');
-        await page.getByRole('button', { name: 'Tambah Wahana' }).click();
-        await expect(page.getByLabel('Kode Wahana')).toBeVisible();
+        // Tickets create & cancel modal
+        await page.goto('/tickets');
+        await page.getByRole('button', { name: 'Tambah Paket / Tiket' }).click();
+        await expect(page.getByLabel('Kode Tiket')).toBeVisible();
         await page.keyboard.press('Escape');
-        await expect(page.getByLabel('Kode Wahana')).toBeHidden();
+        await expect(page.getByLabel('Kode Tiket')).toBeHidden();
 
-        const wahanaCode = `WHN-PW-${Date.now().toString().slice(-4)}`;
-        await page.getByRole('button', { name: 'Tambah Wahana' }).click();
-        await page.getByLabel('Kode Wahana').fill(wahanaCode);
-        await page.getByLabel('Nama Wahana').fill('Wahana Playwright');
-        await page.getByLabel('Tarif Weekday (IDR)').fill('18000');
-        await page.getByRole('button', { name: 'Simpan Wahana' }).click();
-        await expect(page.getByText(/Wahana Wahana Playwright berhasil ditambahkan/)).toBeVisible();
+        const ticketCode = `TKT-PW-${Date.now().toString().slice(-4)}`;
+        await page.getByRole('button', { name: 'Tambah Paket / Tiket' }).click();
+        await page.getByLabel('Kode Tiket').fill(ticketCode);
+        await page.getByLabel('Nama Paket / Tiket').fill('Paket Playwright');
+        await page.getByLabel('Tarif Weekday (IDR)').fill('28000');
+        await page.getByRole('button', { name: 'Simpan Paket / Tiket' }).click();
+        await expect(page.getByText(/Paket \/ tiket Paket Playwright berhasil ditambahkan/)).toBeVisible();
 
-        // Reports tabs click-through
+        // Expenses create modal
+        await page.goto('/expenses');
+        await page.getByRole('button', { name: 'Catat Pengeluaran' }).click();
+        await page.getByLabel('Judul Pengeluaran').fill('Beli Sabun Uji');
+        await page.getByLabel('Nominal (IDR)').fill('25000');
+        await page.getByRole('button', { name: 'Simpan' }).click();
+        await expect(page.getByText(/Pengeluaran Beli Sabun Uji berhasil dicatat/)).toBeVisible();
+
+        // Reports 3 tabs click-through
         await page.goto('/reports');
-        for (const tabName of ['Laporan Wahana', 'Jam Ramai', 'Shift & Kasir', 'Member Teraktif', 'Pendapatan Harian']) {
+        for (const tabName of ['Laporan Transaksi', 'Laporan Pengeluaran', 'Ringkasan Laporan']) {
             await page.getByRole('tab', { name: tabName }).click();
             await expect(page.getByRole('tab', { name: tabName })).toHaveAttribute('data-state', 'active');
         }

@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\ExpenseCategory;
 use App\Http\Controllers\Controller;
 use App\Models\PosDevice;
-use App\Models\Wahana;
+use App\Models\TicketType;
 use App\Services\AuditLogger;
 use App\Services\Exports\ExcelReportExporter;
 use App\Services\Exports\PdfReportExporter;
@@ -26,7 +27,7 @@ class ReportController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'actor_user_id', 'wahana_id', 'type']);
+        $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'ticket_type_id', 'expense_category', 'type']);
         $period = $this->reports->resolvePeriod($filters);
 
         return Inertia::render('Reports/Index', [
@@ -35,23 +36,25 @@ class ReportController extends Controller
                 'from' => $period['from_wib'],
                 'to' => $period['to_wib'],
                 'pos_device_id' => $filters['pos_device_id'] ?? '',
-                'wahana_id' => $filters['wahana_id'] ?? '',
+                'ticket_type_id' => $filters['ticket_type_id'] ?? '',
+                'expense_category' => $filters['expense_category'] ?? '',
                 'type' => $filters['type'] ?? '',
             ],
             'overview' => $this->reports->overview($period['from_utc'], $period['to_utc'], $filters),
             'dailySeries' => $this->reports->dailySeries($period['from_utc'], $period['to_utc'], $filters),
-            'wahanaBreakdown' => $this->reports->wahanaBreakdown($period['from_utc'], $period['to_utc'], $filters),
-            'hourlyTraffic' => $this->reports->hourlyTraffic($period['from_utc'], $period['to_utc'], $filters),
-            'shifts' => $this->reports->cashierShifts($period['from_utc'], $period['to_utc']),
-            'topMembers' => $this->reports->topActiveMembers($period['from_utc'], $period['to_utc']),
+            'ticketBreakdown' => $this->reports->ticketBreakdown($period['from_utc'], $period['to_utc'], $filters),
+            'expenseBreakdown' => $this->reports->expenseBreakdown($period['from_utc'], $period['to_utc'], $filters),
+            'transactions' => $this->reports->transactionRowsForExport($period['from_utc'], $period['to_utc'], $filters, 500),
+            'expenses' => $this->reports->expenseRowsForExport($period['from_utc'], $period['to_utc'], $filters, 500),
             'devices' => PosDevice::query()->select(['id', 'device_code', 'name'])->orderBy('device_code')->get(),
-            'wahanaList' => Wahana::query()->select(['id', 'code', 'name'])->orderBy('name')->get(),
+            'ticketList' => TicketType::query()->select(['id', 'code', 'name'])->orderBy('display_order')->get(),
+            'expenseCategories' => ExpenseCategory::options(),
         ]);
     }
 
     public function exportPdf(Request $request): HttpResponse
     {
-        $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'actor_user_id', 'wahana_id', 'type']);
+        $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'ticket_type_id', 'expense_category', 'type']);
         $this->audit->log('report.exported', 'report', 'pdf', $filters, $request->user(), null, $request);
 
         return $this->pdfExporter->download($filters, $request->user()->name);
@@ -59,7 +62,7 @@ class ReportController extends Controller
 
     public function exportExcel(Request $request): StreamedResponse
     {
-        $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'actor_user_id', 'wahana_id', 'type']);
+        $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'ticket_type_id', 'expense_category', 'type']);
         $this->audit->log('report.exported', 'report', 'excel', $filters, $request->user(), null, $request);
 
         return $this->excelExporter->download($filters);
@@ -67,7 +70,7 @@ class ReportController extends Controller
 
     public function exportCsv(Request $request): StreamedResponse
     {
-        $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'actor_user_id', 'wahana_id', 'type']);
+        $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'ticket_type_id', 'expense_category', 'type']);
         $period = $this->reports->resolvePeriod($filters);
         $rows = $this->reports->transactionRowsForExport($period['from_utc'], $period['to_utc'], $filters, 5000);
 

@@ -12,7 +12,7 @@
     import { Button } from '@/components/ui/button';
     import { Label } from '@/components/ui/label';
     import { Badge } from '@/components/ui/badge';
-    import { formatIdr, formatNumber, statusBadgeClass } from '$lib/format';
+    import { formatIdr, formatNumber, txTypeLabel } from '$lib/format';
     import FileText from '@lucide/svelte/icons/file-text';
     import FileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
     import Download from '@lucide/svelte/icons/download';
@@ -21,29 +21,32 @@
         filters,
         overview,
         dailySeries,
-        wahanaBreakdown,
-        hourlyTraffic,
-        shifts,
-        topMembers,
+        ticketBreakdown,
+        expenseBreakdown,
+        transactions,
+        expenses,
         devices,
-        wahanaList,
+        ticketList,
+        expenseCategories,
     }: {
         filters: Record<string, string>;
         overview: Record<string, number>;
         dailySeries: Array<any>;
-        wahanaBreakdown: Array<any>;
-        hourlyTraffic: Array<any>;
-        shifts: Array<any>;
-        topMembers: Array<any>;
+        ticketBreakdown: Array<any>;
+        expenseBreakdown: Array<any>;
+        transactions: Array<any>;
+        expenses: Array<any>;
         devices: Array<any>;
-        wahanaList: Array<any>;
+        ticketList: Array<any>;
+        expenseCategories: Array<{ value: string; label: string }>;
     } = $props();
 
     let period = $state(filters.period ?? 'this_month');
     let from = $state(filters.from ?? '');
     let to = $state(filters.to ?? '');
     let deviceId = $state(filters.pos_device_id ?? '');
-    let wahanaId = $state(filters.wahana_id ?? '');
+    let ticketTypeId = $state(filters.ticket_type_id ?? '');
+    let expenseCategory = $state(filters.expense_category ?? '');
 
     const periodOptions = [
         { value: 'today', label: 'Hari Ini' },
@@ -56,9 +59,13 @@
         { value: '', label: 'Semua Terminal' },
         ...devices.map((d) => ({ value: d.id, label: `${d.device_code} - ${d.name}` })),
     ]);
-    const wahanaOptions = $derived([
-        { value: '', label: 'Semua Wahana' },
-        ...wahanaList.map((w) => ({ value: w.id, label: w.name })),
+    const ticketOptions = $derived([
+        { value: '', label: 'Semua Paket' },
+        ...ticketList.map((t) => ({ value: t.id, label: t.name })),
+    ]);
+    const expenseCatOptions = $derived([
+        { value: '', label: 'Semua Kategori' },
+        ...expenseCategories,
     ]);
 
     function applyFilters(): void {
@@ -66,7 +73,8 @@
             period,
             ...(period === 'custom' ? { from, to } : {}),
             ...(deviceId ? { pos_device_id: deviceId } : {}),
-            ...(wahanaId ? { wahana_id: wahanaId } : {}),
+            ...(ticketTypeId ? { ticket_type_id: ticketTypeId } : {}),
+            ...(expenseCategory ? { expense_category: expenseCategory } : {}),
         }, { preserveState: true, replace: true });
     }
 
@@ -77,12 +85,13 @@
             params.set('to', to);
         }
         if (deviceId) params.set('pos_device_id', deviceId);
-        if (wahanaId) params.set('wahana_id', wahanaId);
+        if (ticketTypeId) params.set('ticket_type_id', ticketTypeId);
+        if (expenseCategory) params.set('expense_category', expenseCategory);
         return params.toString();
     });
 </script>
 
-<AppShell title="Laporan Keuangan & Analitik" subtitle="Pemisahan eksplisit antara Top-Up Liability, Play Revenue, dan Biaya Kartu">
+<AppShell title="Laporan Keuangan & Analitik" subtitle="Ringkasan pendapatan tiket masuk, pengeluaran operasional, dan laba bersih">
     <Card.Root>
         <Card.Content>
             <div class="flex flex-wrap items-end justify-between gap-2">
@@ -105,9 +114,13 @@
                         <Label for="rpt_device" class="text-xs">Terminal POS</Label>
                         <ShadcnSelect id="rpt_device" bind:value={deviceId} options={deviceOptions} onValueChange={applyFilters} />
                     </div>
-                    <div class="col-span-2 space-y-1 sm:col-span-1 sm:w-36 xl:w-40">
-                        <Label for="rpt_wahana" class="text-xs">Wahana</Label>
-                        <ShadcnSelect id="rpt_wahana" bind:value={wahanaId} options={wahanaOptions} onValueChange={applyFilters} />
+                    <div class="space-y-1 sm:w-36 xl:w-40">
+                        <Label for="rpt_ticket" class="text-xs">Paket / Tiket</Label>
+                        <ShadcnSelect id="rpt_ticket" bind:value={ticketTypeId} options={ticketOptions} onValueChange={applyFilters} />
+                    </div>
+                    <div class="col-span-2 space-y-1 sm:col-span-1 sm:w-36">
+                        <Label for="rpt_exp_cat" class="text-xs">Kategori Beban</Label>
+                        <ShadcnSelect id="rpt_exp_cat" bind:value={expenseCategory} options={expenseCatOptions} onValueChange={applyFilters} />
                     </div>
                     {#if period === 'custom'}
                         <Button type="button" variant="secondary" onclick={applyFilters} class="col-span-2 sm:col-span-1">
@@ -117,19 +130,11 @@
                 </div>
 
                 <div class="flex w-full flex-wrap items-center gap-1.5 sm:ms-auto sm:w-auto">
-                    <Button
-                        variant="default"
-                        href={`/reports/export/pdf?${exportQuery}`}
-                        class="gap-1.5 bg-[#800020] px-2.5 text-xs text-white hover:bg-[#66001a]"
-                    >
+                    <Button variant="default" href={`/reports/export/pdf?${exportQuery}`} class="gap-1.5 bg-[#800020] px-2.5 text-xs text-white hover:bg-[#66001a]">
                         <FileText aria-hidden="true" />
                         <span>Download PDF</span>
                     </Button>
-                    <Button
-                        variant="default"
-                        href={`/reports/export/excel?${exportQuery}`}
-                        class="gap-1.5 bg-[#1d6f42] px-2.5 text-xs text-white hover:bg-[#165834]"
-                    >
+                    <Button variant="default" href={`/reports/export/excel?${exportQuery}`} class="gap-1.5 bg-[#1d6f42] px-2.5 text-xs text-white hover:bg-[#165834]">
                         <FileSpreadsheet aria-hidden="true" />
                         <span>Download Excel (.xlsx)</span>
                     </Button>
@@ -143,85 +148,114 @@
     </Card.Root>
 
     <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Net Play Revenue" value={formatIdr(overview.net_play_revenue)} hint={`Gross ${formatIdr(overview.gross_play_revenue)}`} tone="revenue" />
-        <StatCard label="Pendapatan Biaya Kartu" value={formatIdr(overview.card_fee_revenue)} hint="Kartu baru & pengganti" tone="revenue" />
-        <StatCard label="Volume Top-Up (Liability)" value={formatIdr(overview.topup_volume)} hint={`Tunai ${formatIdr(overview.cash_collected)}`} tone="liability" />
-        <StatCard label="Outstanding Liability" value={formatIdr(overview.outstanding_wallet_liability)} hint={`Selisih shift: ${formatIdr(overview.period_cash_variance)}`} tone="warning" />
+        <StatCard label="Pendapatan Tiket Bersih" value={formatIdr(overview.net_ticket_revenue)} hint={`${formatNumber(overview.guest_count)} pengunjung · Kartu ${formatIdr(overview.card_fee_revenue)}`} tone="blue" />
+        <StatCard label="Total Pengeluaran" value={formatIdr(overview.total_expenses)} hint={`${formatNumber(overview.expense_count)} catatan biaya`} tone="amber" />
+        <StatCard label="Laba Bersih Operasional" value={formatIdr(overview.operating_net_income)} hint="Tiket bersih + biaya kartu − pengeluaran" tone={overview.operating_net_income < 0 ? 'danger' : 'emerald'} />
+        <StatCard label="Saldo Wallet Mengendap" value={formatIdr(overview.outstanding_wallet_liability)} hint={`Top-Up periode ${formatIdr(overview.topup_volume)}`} tone="purple" />
     </section>
 
-    <Tabs.Root value="daily" class="space-y-4">
-        <Tabs.List class="flex h-auto w-full flex-wrap justify-start gap-1.5 sm:w-fit">
-            <Tabs.Trigger value="daily">Pendapatan Harian</Tabs.Trigger>
-            <Tabs.Trigger value="wahana">Laporan Wahana</Tabs.Trigger>
-            <Tabs.Trigger value="hourly">Jam Ramai</Tabs.Trigger>
-            <Tabs.Trigger value="shifts">Shift &amp; Kasir</Tabs.Trigger>
-            <Tabs.Trigger value="members">Member Teraktif</Tabs.Trigger>
+    <Tabs.Root value="summary" class="space-y-3">
+        <Tabs.List class="flex h-auto w-full flex-wrap justify-start gap-1 sm:w-fit">
+            <Tabs.Trigger value="summary">Ringkasan Laporan</Tabs.Trigger>
+            <Tabs.Trigger value="transactions">Laporan Transaksi</Tabs.Trigger>
+            <Tabs.Trigger value="expenses">Laporan Pengeluaran</Tabs.Trigger>
         </Tabs.List>
 
-        <Tabs.Content value="daily">
+        <Tabs.Content value="summary" class="space-y-3">
             <Card.Root>
                 <Card.Content class="space-y-4">
                     <SvgBarChart
-                        title="Pendapatan Bermain vs Top-Up Harian (WIB)"
-                        primaryLabel="Play Revenue"
-                        secondaryLabel="Top-Up Volume"
-                        items={dailySeries.map((d) => ({ label: d.date, primary: d.play_revenue, secondary: d.topup_volume }))}
+                        title="Pendapatan Tiket vs Pengeluaran Harian (WIB)"
+                        primaryLabel="Pendapatan Tiket"
+                        secondaryLabel="Pengeluaran"
+                        items={dailySeries.map((d) => ({ label: d.date, primary: d.ticket_revenue, secondary: d.expenses }))}
                     />
-                    <div tabindex="0" role="region" aria-label="Tabel laporan harian" class="overflow-x-auto">
-                        <Table.Root>
-                            <Table.Header>
-                                <Table.Row>
-                                    <Table.Head>Tanggal (WIB)</Table.Head>
-                                    <Table.Head class="text-right">Play Revenue</Table.Head>
-                                    <Table.Head class="text-right">Refund</Table.Head>
-                                    <Table.Head class="text-right">Net Play</Table.Head>
-                                    <Table.Head class="text-right">Biaya Kartu</Table.Head>
-                                    <Table.Head class="text-right">Volume Top-Up</Table.Head>
-                                </Table.Row>
-                            </Table.Header>
-                            <Table.Body>
-                                {#each dailySeries as d}
-                                    <Table.Row>
-                                        <Table.Cell class="font-money">{d.date}</Table.Cell>
-                                        <Table.Cell class="font-money text-right">{formatIdr(d.play_revenue)}</Table.Cell>
-                                        <Table.Cell class="font-money text-right">{formatIdr(d.refund_total)}</Table.Cell>
-                                        <Table.Cell class="font-money text-right font-semibold">{formatIdr(d.net_play_revenue)}</Table.Cell>
-                                        <Table.Cell class="font-money text-right">{formatIdr(d.card_fee_revenue)}</Table.Cell>
-                                        <Table.Cell class="font-money text-right">{formatIdr(d.topup_volume)}</Table.Cell>
-                                    </Table.Row>
-                                {/each}
-                            </Table.Body>
-                        </Table.Root>
+                    <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                        <div tabindex="0" role="region" aria-label="Ringkasan paket dan tiket" class="overflow-x-auto rounded-lg border border-border p-2.5">
+                            <p class="mb-2 text-xs font-semibold text-foreground">Penjualan per Paket / Tiket</p>
+                            {#if ticketBreakdown.length === 0}
+                                <p class="py-4 text-center text-xs text-muted-foreground">Belum ada transaksi tiket masuk.</p>
+                            {:else}
+                                <Table.Root>
+                                    <Table.Header>
+                                        <Table.Row>
+                                            <Table.Head>Paket / Tiket</Table.Head>
+                                            <Table.Head class="text-right">Unit</Table.Head>
+                                            <Table.Head class="text-right">Pengunjung</Table.Head>
+                                            <Table.Head class="text-right">Pendapatan</Table.Head>
+                                        </Table.Row>
+                                    </Table.Header>
+                                    <Table.Body>
+                                        {#each ticketBreakdown as t}
+                                            <Table.Row>
+                                                <Table.Cell class="font-medium">{t.ticket_name}</Table.Cell>
+                                                <Table.Cell class="font-money text-right">{formatNumber(t.qty_sold)}</Table.Cell>
+                                                <Table.Cell class="font-money text-right">{formatNumber(t.guest_count)}</Table.Cell>
+                                                <Table.Cell class="font-money text-right font-semibold">{formatIdr(t.gross_revenue)}</Table.Cell>
+                                            </Table.Row>
+                                        {/each}
+                                    </Table.Body>
+                                </Table.Root>
+                            {/if}
+                        </div>
+
+                        <div tabindex="0" role="region" aria-label="Ringkasan kategori pengeluaran" class="overflow-x-auto rounded-lg border border-border p-2.5">
+                            <p class="mb-2 text-xs font-semibold text-foreground">Pengeluaran per Kategori</p>
+                            {#if expenseBreakdown.length === 0}
+                                <p class="py-4 text-center text-xs text-muted-foreground">Belum ada pengeluaran pada periode ini.</p>
+                            {:else}
+                                <Table.Root>
+                                    <Table.Header>
+                                        <Table.Row>
+                                            <Table.Head>Kategori</Table.Head>
+                                            <Table.Head class="text-right">Jumlah</Table.Head>
+                                            <Table.Head class="text-right">Total</Table.Head>
+                                        </Table.Row>
+                                    </Table.Header>
+                                    <Table.Body>
+                                        {#each expenseBreakdown as c}
+                                            <Table.Row>
+                                                <Table.Cell class="font-medium">{c.label}</Table.Cell>
+                                                <Table.Cell class="font-money text-right">{formatNumber(c.expense_count)}</Table.Cell>
+                                                <Table.Cell class="font-money text-right font-semibold text-red-700">{formatIdr(c.total_amount)}</Table.Cell>
+                                            </Table.Row>
+                                        {/each}
+                                    </Table.Body>
+                                </Table.Root>
+                            {/if}
+                        </div>
                     </div>
                 </Card.Content>
             </Card.Root>
         </Tabs.Content>
 
-        <Tabs.Content value="wahana">
+        <Tabs.Content value="transactions">
             <Card.Root>
                 <Card.Content>
-                    {#if wahanaBreakdown.length === 0}
-                        <EmptyState title="Belum ada transaksi wahana" description="Belum ada kunjungan wahana pada periode ini." />
+                    {#if transactions.length === 0}
+                        <EmptyState title="Belum ada transaksi" description="Belum ada data transaksi pada periode terpilih." />
                     {:else}
-                        <div tabindex="0" role="region" aria-label="Laporan per wahana" class="overflow-x-auto">
+                        <div tabindex="0" role="region" aria-label="Tabel laporan transaksi" class="overflow-x-auto">
                             <Table.Root>
                                 <Table.Header>
                                     <Table.Row>
-                                        <Table.Head>Kode</Table.Head>
-                                        <Table.Head>Wahana</Table.Head>
-                                        <Table.Head class="text-right">Transaksi</Table.Head>
-                                        <Table.Head class="text-right">Pengunjung</Table.Head>
-                                        <Table.Head class="text-right">Pendapatan</Table.Head>
+                                        <Table.Head>No. Transaksi</Table.Head>
+                                        <Table.Head>Waktu (WIB)</Table.Head>
+                                        <Table.Head>Tipe</Table.Head>
+                                        <Table.Head>Member</Table.Head>
+                                        <Table.Head>Terminal</Table.Head>
+                                        <Table.Head class="text-right">Nominal</Table.Head>
                                     </Table.Row>
                                 </Table.Header>
                                 <Table.Body>
-                                    {#each wahanaBreakdown as w}
+                                    {#each transactions as tx}
                                         <Table.Row>
-                                            <Table.Cell class="font-money text-xs">{w.wahana_code}</Table.Cell>
-                                            <Table.Cell class="font-medium">{w.wahana_name}</Table.Cell>
-                                            <Table.Cell class="font-money text-right">{formatNumber(w.tx_count)}</Table.Cell>
-                                            <Table.Cell class="font-money text-right">{formatNumber(w.guest_count)}</Table.Cell>
-                                            <Table.Cell class="font-money text-right font-semibold">{formatIdr(w.gross_revenue)}</Table.Cell>
+                                            <Table.Cell class="font-money text-xs">{tx.transaction_number}</Table.Cell>
+                                            <Table.Cell class="text-xs text-muted-foreground">{tx.transacted_at_wib}</Table.Cell>
+                                            <Table.Cell><Badge variant="secondary">{txTypeLabel(tx.type)}</Badge></Table.Cell>
+                                            <Table.Cell>{tx.member_name}</Table.Cell>
+                                            <Table.Cell class="text-xs text-muted-foreground">{tx.device_name}</Table.Cell>
+                                            <Table.Cell class="font-money text-right font-semibold">{formatIdr(tx.total_amount)}</Table.Cell>
                                         </Table.Row>
                                     {/each}
                                 </Table.Body>
@@ -232,76 +266,33 @@
             </Card.Root>
         </Tabs.Content>
 
-        <Tabs.Content value="hourly">
+        <Tabs.Content value="expenses">
             <Card.Root>
                 <Card.Content>
-                    <SvgBarChart
-                        title="Pendapatan Bermain per Jam (WIB)"
-                        primaryLabel="Pendapatan Bermain"
-                        items={hourlyTraffic.map((h) => ({ label: `${h.hour} (${h.tx_count}x)`, primary: h.revenue }))}
-                    />
-                </Card.Content>
-            </Card.Root>
-        </Tabs.Content>
-
-        <Tabs.Content value="shifts">
-            <Card.Root>
-                <Card.Content>
-                    <div tabindex="0" role="region" aria-label="Laporan shift kasir" class="overflow-x-auto">
-                        <Table.Root>
-                            <Table.Header>
-                                <Table.Row>
-                                    <Table.Head>No. Shift</Table.Head>
-                                    <Table.Head>Kasir</Table.Head>
-                                    <Table.Head>Status</Table.Head>
-                                    <Table.Head class="text-right">Top-Up Tunai</Table.Head>
-                                    <Table.Head class="text-right">Biaya Kartu Tunai</Table.Head>
-                                    <Table.Head class="text-right">Selisih Kas</Table.Head>
-                                </Table.Row>
-                            </Table.Header>
-                            <Table.Body>
-                                {#each shifts as s}
-                                    <Table.Row>
-                                        <Table.Cell class="font-money text-xs">{s.shift_number}</Table.Cell>
-                                        <Table.Cell>{s.cashier_name}</Table.Cell>
-                                        <Table.Cell><Badge class={statusBadgeClass(s.status)}>{s.status}</Badge></Table.Cell>
-                                        <Table.Cell class="font-money text-right">{formatIdr(s.cash_topup_total)}</Table.Cell>
-                                        <Table.Cell class="font-money text-right">{formatIdr(s.card_fee_cash_total)}</Table.Cell>
-                                        <Table.Cell class="font-money text-right">{s.cash_variance !== null ? formatIdr(s.cash_variance) : '-'}</Table.Cell>
-                                    </Table.Row>
-                                {/each}
-                            </Table.Body>
-                        </Table.Root>
-                    </div>
-                </Card.Content>
-            </Card.Root>
-        </Tabs.Content>
-
-        <Tabs.Content value="members">
-            <Card.Root>
-                <Card.Content>
-                    {#if topMembers.length === 0}
-                        <EmptyState title="Belum ada data member bermain" description="Data member dengan transaksi bermain akan tampil di sini." />
+                    {#if expenses.length === 0}
+                        <EmptyState title="Belum ada pengeluaran" description="Catat biaya operasional melalui menu Pengeluaran." />
                     {:else}
-                        <div tabindex="0" role="region" aria-label="Daftar member teraktif" class="overflow-x-auto">
+                        <div tabindex="0" role="region" aria-label="Tabel laporan pengeluaran" class="overflow-x-auto">
                             <Table.Root>
                                 <Table.Header>
                                     <Table.Row>
-                                        <Table.Head>Kode Member</Table.Head>
-                                        <Table.Head>Nama</Table.Head>
-                                        <Table.Head>No. HP (Masked)</Table.Head>
-                                        <Table.Head class="text-right">Jumlah Main</Table.Head>
-                                        <Table.Head class="text-right">Total Belanja</Table.Head>
+                                        <Table.Head>No. Pengeluaran</Table.Head>
+                                        <Table.Head>Waktu (WIB)</Table.Head>
+                                        <Table.Head>Kategori</Table.Head>
+                                        <Table.Head>Judul</Table.Head>
+                                        <Table.Head>Metode</Table.Head>
+                                        <Table.Head class="text-right">Nominal</Table.Head>
                                     </Table.Row>
                                 </Table.Header>
                                 <Table.Body>
-                                    {#each topMembers as m}
+                                    {#each expenses as e}
                                         <Table.Row>
-                                            <Table.Cell class="font-money text-xs">{m.member_code}</Table.Cell>
-                                            <Table.Cell>{m.full_name}</Table.Cell>
-                                            <Table.Cell class="font-money text-xs">{m.masked_phone}</Table.Cell>
-                                            <Table.Cell class="font-money text-right">{formatNumber(m.play_count)}</Table.Cell>
-                                            <Table.Cell class="font-money text-right font-semibold">{formatIdr(m.total_spent)}</Table.Cell>
+                                            <Table.Cell class="font-money text-xs">{e.expense_number}</Table.Cell>
+                                            <Table.Cell class="text-xs text-muted-foreground">{e.spent_at_wib}</Table.Cell>
+                                            <Table.Cell><Badge variant="secondary">{e.category_label}</Badge></Table.Cell>
+                                            <Table.Cell class="font-medium">{e.title}</Table.Cell>
+                                            <Table.Cell class="text-xs">{e.payment_method}</Table.Cell>
+                                            <Table.Cell class="font-money text-right font-semibold text-red-700">{formatIdr(e.amount)}</Table.Cell>
                                         </Table.Row>
                                     {/each}
                                 </Table.Body>
