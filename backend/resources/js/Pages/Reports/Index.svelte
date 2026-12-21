@@ -126,16 +126,24 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
                 <Button type="button" variant="secondary" onclick={applyFilters}>Terapkan Filter</Button>
                 <div class="flex flex-wrap gap-2">
-                    <Button variant="default" href={`/reports/export/pdf?${exportQuery}`} class="gap-1.5">
-                        <FileText class="size-4" aria-hidden="true" />
+                    <Button
+                        variant="default"
+                        href={`/reports/export/pdf?${exportQuery}`}
+                        class="gap-1.5 bg-[#800020] text-white hover:bg-[#66001a]"
+                    >
+                        <FileText aria-hidden="true" />
                         <span>Download PDF</span>
                     </Button>
-                    <Button variant="outline" href={`/reports/export/excel?${exportQuery}`} class="gap-1.5">
-                        <FileSpreadsheet class="size-4" aria-hidden="true" />
+                    <Button
+                        variant="default"
+                        href={`/reports/export/excel?${exportQuery}`}
+                        class="gap-1.5 bg-[#1d6f42] text-white hover:bg-[#165834]"
+                    >
+                        <FileSpreadsheet aria-hidden="true" />
                         <span>Download Excel (.xlsx)</span>
                     </Button>
                     <Button variant="outline" href={`/reports/export/csv?${exportQuery}`} class="gap-1.5">
-                        <Download class="size-4" aria-hidden="true" />
+                        <Download aria-hidden="true" />
                         <span>Download CSV</span>
                     </Button>
                 </div>
