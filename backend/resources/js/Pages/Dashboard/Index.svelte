@@ -2,22 +2,19 @@
     import { router } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
     import StatCard from '@/components/StatCard.svelte';
-    import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
     import SvgBarChart from '@/components/SvgBarChart.svelte';
+    import DashboardActivitySection from '@/components/DashboardActivitySection.svelte';
     import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import ShadcnDatePicker from '@/components/ShadcnDatePicker.svelte';
     import * as Card from '@/components/ui/card';
-    import * as Table from '@/components/ui/table';
     import { Button } from '@/components/ui/button';
-    import { Badge } from '@/components/ui/badge';
-    import { formatIdr, formatNumber, txTypeLabel } from '$lib/format';
+    import { formatIdr, formatNumber } from '$lib/format';
     import Activity from '@lucide/svelte/icons/activity';
-    import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
-    import Wifi from '@lucide/svelte/icons/wifi';
+    import TrendingUp from '@lucide/svelte/icons/trending-up';
+    import Wallet from '@lucide/svelte/icons/wallet';
     import FileText from '@lucide/svelte/icons/file-text';
     import FileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
-    import Plus from '@lucide/svelte/icons/plus';
+    import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone';
 
     let {
         filters,
@@ -26,7 +23,6 @@
         wahanaBreakdown,
         recentTransactions,
         openShifts,
-        myOpenShift,
         devices,
     }: {
         filters: { period: string; from: string; to: string; pos_device_id: string };
@@ -35,7 +31,6 @@
         wahanaBreakdown: Array<{ wahana_code: string; wahana_name: string; tx_count: number; guest_count: number; gross_revenue: number }>;
         recentTransactions: Array<any>;
         openShifts: Array<any>;
-        myOpenShift: any;
         devices: Array<{ id: string; device_code: string; name: string; status: string }>;
     } = $props();
 
@@ -51,10 +46,17 @@
         deviceId = filters.pos_device_id;
     });
 
-    function applyFilters(): void {
+    function selectPeriod(next: string): void {
+        period = next;
+        if (next !== 'custom') {
+            applyFilters(next);
+        }
+    }
+
+    function applyFilters(targetPeriod = period): void {
         router.get('/dashboard', {
-            period,
-            ...(period === 'custom' ? { from, to } : {}),
+            period: targetPeriod,
+            ...(targetPeriod === 'custom' ? { from, to } : {}),
             ...(deviceId ? { pos_device_id: deviceId } : {}),
         }, { preserveState: true, replace: true });
     }
@@ -69,12 +71,11 @@
         return params.toString();
     });
 
-    const periodOptions = [
+    const periodPills = [
         { value: 'today', label: 'Hari Ini' },
-        { value: 'yesterday', label: 'Kemarin' },
         { value: 'this_week', label: 'Minggu Ini' },
         { value: 'this_month', label: 'Bulan Ini' },
-        { value: 'custom', label: 'Rentang Kustom' },
+        { value: 'custom', label: 'Kustom' },
     ];
 
     const deviceOptions = $derived([
@@ -83,6 +84,16 @@
     ]);
 
     const activeDevicesCount = $derived(devices.filter((d) => d.status === 'active').length);
+    const hasPaymentData = $derived(
+        (overview.cash_collected ?? 0) > 0 ||
+        (overview.noncash_collected ?? 0) > 0 ||
+        (overview.card_fee_revenue ?? 0) > 0 ||
+        (overview.topup_volume ?? 0) > 0
+    );
+
+    const paymentTotal = $derived(Math.max(1, (overview.cash_collected ?? 0) + (overview.noncash_collected ?? 0)));
+    const cashShare = $derived(Math.round(((overview.cash_collected ?? 0) / paymentTotal) * 100));
+    const noncashShare = $derived(Math.round(((overview.noncash_collected ?? 0) / paymentTotal) * 100));
 
     const chartItems = $derived(
         dailySeries.map((d) => ({
@@ -91,136 +102,182 @@
             secondary: d.topup_volume,
         }))
     );
+
+    const txSpark = $derived(dailySeries.map((d) => d.tx_count));
+    const playSpark = $derived(dailySeries.map((d) => d.play_revenue));
+    const topupSpark = $derived(dailySeries.map((d) => d.topup_volume));
 </script>
 
-<AppShell title="Ringkasan Operasional" subtitle="Waktu tampil dalam Asia/Jakarta (WIB)">
+<AppShell
+    title="Ringkasan Operasional"
+    subtitle="Mode pantau owner · Seluruh transaksi diproses melalui terminal Flutter POS (WIB)"
+>
     {#snippet actions()}
-        <ShadcnSelect
-            id="dash-period"
-            bind:value={period}
-            options={periodOptions}
-            onValueChange={applyFilters}
-            class="w-full sm:w-40"
-        />
-
-        {#if period === 'custom'}
-            <ShadcnDatePicker id="dash-from" bind:value={from} class="w-full sm:w-40" />
-            <ShadcnDatePicker id="dash-to" bind:value={to} class="w-full sm:w-40" />
-            <Button type="button" variant="secondary" onclick={applyFilters} class="min-h-[44px]">Terapkan</Button>
-        {/if}
-
         <ShadcnSelect
             id="dash-device"
             bind:value={deviceId}
             options={deviceOptions}
-            onValueChange={applyFilters}
+            onValueChange={() => applyFilters()}
             class="w-full sm:w-44"
         />
 
-        <Button variant="outline" href={`/reports/export/pdf?${exportQuery}`} class="min-h-[44px] gap-2">
+        <Button variant="outline" href={`/reports/export/pdf?${exportQuery}`} class="min-h-[40px] gap-2">
             <FileText class="size-4" aria-hidden="true" />
             <span>Export PDF</span>
         </Button>
 
-        <Button variant="outline" href={`/reports/export/excel?${exportQuery}`} class="min-h-[44px] gap-2">
+        <Button variant="outline" href={`/reports/export/excel?${exportQuery}`} class="min-h-[40px] gap-2">
             <FileSpreadsheet class="size-4" aria-hidden="true" />
             <span>Export Excel</span>
         </Button>
-
-        <Button href={myOpenShift ? '/wallet' : '/shifts'} class="min-h-[44px] gap-1.5">
-            <Plus class="size-4" aria-hidden="true" />
-            <span>{myOpenShift ? 'Top-Up / Kasir' : 'Buka Shift Kasir'}</span>
-        </Button>
     {/snippet}
 
-    <!-- Row 1: 4 Primary KPI Cards -->
-    <section aria-label="Metrik Keuangan Utama" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <!-- Period Segmented Pills (KostPOS rhythm) -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1 rounded-full bg-muted p-1" role="group" aria-label="Pilih periode laporan">
+                {#each periodPills as pill}
+                    <button
+                        type="button"
+                        onclick={() => selectPeriod(pill.value)}
+                        aria-pressed={period === pill.value}
+                        class="min-h-[34px] rounded-full px-4 text-xs font-medium transition-colors {period === pill.value
+                            ? 'bg-[#181e2c] text-white shadow-xs'
+                            : 'text-muted-foreground hover:text-foreground'}"
+                    >
+                        {pill.label}
+                    </button>
+                {/each}
+            </div>
+
+            {#if period === 'custom'}
+                <div class="flex flex-wrap items-center gap-2">
+                    <ShadcnDatePicker id="dash-from" bind:value={from} class="w-40" />
+                    <ShadcnDatePicker id="dash-to" bind:value={to} class="w-40" />
+                    <Button type="button" size="sm" onclick={() => applyFilters('custom')} class="min-h-[40px]">
+                        Terapkan
+                    </Button>
+                </div>
+            {/if}
+        </div>
+
+        <div class="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
+            <MonitorSmartphone class="size-3.5 text-[#1d69d4]" aria-hidden="true" />
+            <span>{activeDevicesCount} / {devices.length} terminal POS aktif</span>
+        </div>
+    </div>
+
+    <!-- Row 1: 3 Primary KPI Cards -->
+    <section aria-label="Metrik Keuangan Utama" class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <StatCard
+            label="Total Transaksi"
+            value={formatNumber(overview.tx_count)}
+            hint={`${formatNumber(overview.play_count)} main · Rata-rata ${formatIdr(overview.average_play_value)}`}
+            tone="blue"
+            sparkline={txSpark}
+        >
+            {#snippet icon()}
+                <Activity class="size-4" />
+            {/snippet}
+        </StatCard>
+
         <StatCard
             label="Pendapatan Bermain Bersih"
             value={formatIdr(overview.net_play_revenue)}
-            hint={`Kotor ${formatIdr(overview.gross_play_revenue)} | Refund ${formatIdr(overview.refund_total)}`}
-            tone="default"
-        />
-        <StatCard
-            label="Pendapatan Biaya Kartu"
-            value={formatIdr(overview.card_fee_revenue)}
-            hint="Penerbitan baru & penggantian"
-            tone="revenue"
-        />
-        <StatCard
-            label="Volume Top-Up (Kewajiban)"
-            value={formatIdr(overview.topup_volume)}
-            hint={`${formatNumber(overview.topup_count)}x top-up | Tunai ${formatIdr(overview.cash_collected)}`}
-            tone="warning"
-        />
+            hint={`Kotor ${formatIdr(overview.gross_play_revenue)} · Refund ${formatIdr(overview.refund_total)}`}
+            tone="purple"
+            sparkline={playSpark}
+        >
+            {#snippet icon()}
+                <TrendingUp class="size-4" />
+            {/snippet}
+        </StatCard>
+
         <StatCard
             label="Saldo Member Mengendap"
             value={formatIdr(overview.outstanding_wallet_liability)}
-            hint={`${formatNumber(overview.active_members)} member aktif | ${formatNumber(overview.open_shifts_count)} shift`}
-            tone={overview.refund_count > 0 ? 'danger' : 'liability'}
-        />
+            hint={`${formatNumber(overview.active_members)} member aktif · ${formatNumber(overview.open_shifts_count)} shift buka`}
+            tone="emerald"
+            sparkline={topupSpark}
+        >
+            {#snippet icon()}
+                <Wallet class="size-4" />
+            {/snippet}
+        </StatCard>
     </section>
 
-    <!-- Row 2: Stacked Telemetry Metrics (Left) + Vertical Column Chart (Right) -->
+    <!-- Row 2: Payment Breakdown (4 cols) + Revenue Chart (8 cols) -->
     <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div class="flex flex-col gap-4 lg:col-span-4">
-            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
-                <Card.Content class="flex items-center justify-between gap-4 p-4 sm:p-5">
-                    <div class="min-w-0 space-y-1">
-                        <p class="text-xs font-medium text-muted-foreground">Total Transaksi &amp; Main</p>
-                        <p class="font-money text-2xl font-semibold tracking-tight text-foreground">{formatNumber(overview.tx_count)}</p>
-                        <p class="font-money text-xs text-muted-foreground">
-                            {formatNumber(overview.play_count)} main | Avg {formatIdr(overview.average_play_value)}
+        <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0 lg:col-span-4">
+            <Card.Header class="pb-3">
+                <Card.Title class="text-sm font-semibold">Ringkasan Pembayaran &amp; Kas</Card.Title>
+                <Card.Description class="text-xs">Penerimaan top-up &amp; biaya kartu pada periode terpilih</Card.Description>
+            </Card.Header>
+            <Card.Content class="flex min-h-[260px] flex-col justify-between gap-4">
+                {#if !hasPaymentData}
+                    <div class="flex flex-1 flex-col items-center justify-center py-6 text-center">
+                        <div class="mb-3 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                            <Wallet class="size-6" aria-hidden="true" />
+                        </div>
+                        <p class="text-sm font-semibold text-foreground">Belum ada data metode pembayaran</p>
+                        <p class="mt-1 max-w-[240px] text-xs text-muted-foreground">
+                            Data akan muncul otomatis setelah transaksi masuk dari Flutter POS.
                         </p>
                     </div>
-                    <Activity class="size-5 shrink-0 text-(--chart-1)" aria-hidden="true" />
-                </Card.Content>
-            </Card.Root>
+                {:else}
+                    <div class="space-y-4">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-medium text-foreground">Tunai Kasir</span>
+                                <span class="font-money font-semibold text-foreground">{formatIdr(overview.cash_collected)}</span>
+                            </div>
+                            <div class="h-2 w-full overflow-hidden rounded-full bg-muted">
+                                <div class="h-full rounded-full bg-[#1d69d4]" style="width: {cashShare}%"></div>
+                            </div>
+                        </div>
 
-            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
-                <Card.Content class="flex items-center justify-between gap-4 p-4 sm:p-5">
-                    <div class="min-w-0 space-y-1">
-                        <p class="text-xs font-medium text-muted-foreground">Kas Tunai Kasir</p>
-                        <p class="font-money text-2xl font-semibold tracking-tight text-foreground">{formatIdr(overview.cash_collected)}</p>
-                        <p class="font-money text-xs text-muted-foreground">
-                            Non-tunai {formatIdr(overview.noncash_collected)}
-                        </p>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-medium text-foreground">Non-Tunai (QRIS / EDC)</span>
+                                <span class="font-money font-semibold text-foreground">{formatIdr(overview.noncash_collected)}</span>
+                            </div>
+                            <div class="h-2 w-full overflow-hidden rounded-full bg-muted">
+                                <div class="h-full rounded-full bg-[#10b981]" style="width: {noncashShare}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 border-t border-border pt-4 text-xs">
+                            <div class="rounded-lg bg-muted/60 p-3">
+                                <p class="text-muted-foreground">Volume Top-Up</p>
+                                <p class="font-money mt-1 text-sm font-bold text-foreground">{formatIdr(overview.topup_volume)}</p>
+                                <p class="text-[11px] text-muted-foreground">{formatNumber(overview.topup_count)}x transaksi</p>
+                            </div>
+                            <div class="rounded-lg bg-muted/60 p-3">
+                                <p class="text-muted-foreground">Biaya Kartu</p>
+                                <p class="font-money mt-1 text-sm font-bold text-foreground">{formatIdr(overview.card_fee_revenue)}</p>
+                                <p class="text-[11px] text-muted-foreground">Baru &amp; pengganti</p>
+                            </div>
+                        </div>
                     </div>
-                    <ArrowUpDown class="size-5 shrink-0 text-(--chart-3)" aria-hidden="true" />
-                </Card.Content>
-            </Card.Root>
+                {/if}
+            </Card.Content>
+        </Card.Root>
 
-            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
-                <Card.Content class="flex items-center justify-between gap-4 p-4 sm:p-5">
-                    <div class="min-w-0 space-y-1">
-                        <p class="text-xs font-medium text-muted-foreground">Terminal POS &amp; Wallet</p>
-                        <p class="font-money text-2xl font-semibold tracking-tight text-foreground">
-                            {activeDevicesCount} / {devices.length} Aktif
-                        </p>
-                        <p class="font-money text-xs text-muted-foreground">
-                            {formatNumber(overview.funded_wallets)} wallet terisi | {formatNumber(overview.new_members)} baru
-                        </p>
-                    </div>
-                    <Wifi class="size-5 shrink-0 text-(--chart-2)" aria-hidden="true" />
-                </Card.Content>
-            </Card.Root>
-        </div>
-
-        <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0 lg:col-span-8">
+        <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0 lg:col-span-8">
             <Card.Header class="flex flex-row items-start justify-between gap-2 pb-3">
                 <div class="space-y-0.5">
-                    <Card.Title class="text-sm font-semibold">Tren Pendapatan Bermain vs Volume Top-Up</Card.Title>
+                    <Card.Title class="text-sm font-semibold">Grafik Pendapatan &amp; Top-Up</Card.Title>
                     <Card.Description class="text-xs">
                         Pendapatan bermain diakui saat tap wahana; top-up dicatat sebagai kewajiban wallet.
                     </Card.Description>
                 </div>
-                <Button variant="link" size="sm" href="/reports" class="h-auto shrink-0 p-0 text-xs">
+                <Button variant="link" size="sm" href="/reports" class="h-auto shrink-0 p-0 text-xs text-[#12417c]">
                     Lihat Laporan
                 </Button>
             </Card.Header>
             <Card.Content>
                 <SvgBarChart
-                    title="Tren Harian (WIB)"
+                    title="Grafik Pendapatan Bermain vs Top-Up (WIB)"
                     primaryLabel="Pendapatan Bermain"
                     secondaryLabel="Volume Top-Up"
                     items={chartItems}
@@ -229,146 +286,5 @@
         </Card.Root>
     </section>
 
-    <!-- Row 3: Wahana Performance & Open Shifts -->
-    <section class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
-            <Heading variant="small" title="Kinerja Wahana & Shift Aktif" />
-            <div class="flex items-center gap-4">
-                <Button variant="link" size="sm" href="/wahana" class="h-auto p-0 text-xs text-muted-foreground hover:text-foreground">
-                    Kelola Wahana
-                </Button>
-                <Button variant="link" size="sm" href="/shifts" class="h-auto p-0 text-xs text-muted-foreground hover:text-foreground">
-                    Kelola Shift
-                </Button>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
-                <Card.Header class="pb-3">
-                    <Card.Title class="text-sm font-semibold">Kinerja per Wahana</Card.Title>
-                    <Card.Description class="text-xs">Berdasarkan transaksi bermain pada periode terpilih</Card.Description>
-                </Card.Header>
-                <Card.Content>
-                    {#if wahanaBreakdown.length === 0}
-                        <EmptyState
-                            title="Belum ada kunjungan wahana"
-                            description="Transaksi tap wahana dari terminal POS akan tampil otomatis di sini."
-                        />
-                    {:else}
-                        <div class="space-y-2.5">
-                            {#each wahanaBreakdown as w}
-                                <div class="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/15 p-3">
-                                    <div class="min-w-0 space-y-1">
-                                        <p class="truncate text-sm font-semibold text-foreground">{w.wahana_name}</p>
-                                        <div class="flex flex-wrap items-center gap-1.5">
-                                            <Badge variant="outline" class="font-money text-[10px]">{w.wahana_code}</Badge>
-                                            <Badge variant="secondary" class="text-[10px]">{formatNumber(w.guest_count)} pengunjung</Badge>
-                                        </div>
-                                    </div>
-                                    <p class="font-money shrink-0 text-sm font-bold text-emerald-700">
-                                        {formatIdr(w.gross_revenue)}
-                                    </p>
-                                </div>
-                            {/each}
-                        </div>
-                    {/if}
-                </Card.Content>
-            </Card.Root>
-
-            <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
-                <Card.Header class="pb-3">
-                    <Card.Title class="text-sm font-semibold">Shift Kasir Aktif</Card.Title>
-                    <Card.Description class="text-xs">Kasir yang sedang membuka laci tunai saat ini</Card.Description>
-                </Card.Header>
-                <Card.Content>
-                    {#if openShifts.length === 0}
-                        <EmptyState title="Tidak ada shift terbuka" description="Kasir perlu membuka shift di menu Shift Kasir sebelum menerima top-up tunai.">
-                            {#snippet action()}
-                                <Button variant="outline" href="/shifts" class="min-h-[44px]">Kelola Shift</Button>
-                            {/snippet}
-                        </EmptyState>
-                    {:else}
-                        <div class="space-y-2.5">
-                            {#each openShifts as s}
-                                <div class="rounded-lg border border-border bg-muted/15 p-3 space-y-1.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="font-money text-xs font-semibold text-foreground">{s.shift_number}</span>
-                                        <Badge variant="outline" class="border-emerald-300 bg-emerald-50 text-emerald-700">
-                                            Aktif
-                                        </Badge>
-                                    </div>
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <p class="text-sm font-medium">{s.cashier_name} · <span class="text-xs text-muted-foreground">{s.device_name} ({s.opened_at_wib} WIB)</span></p>
-                                        <p class="font-money text-sm font-bold text-foreground">Kas: {formatIdr(s.expected_cash)}</p>
-                                    </div>
-                                </div>
-                            {/each}
-                        </div>
-                    {/if}
-                </Card.Content>
-            </Card.Root>
-        </div>
-    </section>
-
-    <!-- Row 4: Recent Transactions Table -->
-    <section class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
-            <Heading variant="small" title="Transaksi Terbaru" />
-            <Button variant="link" size="sm" href="/transactions" class="h-auto p-0 text-xs">
-                Lihat Semua
-            </Button>
-        </div>
-
-        <Card.Root class="border border-sidebar-border/70 bg-card shadow-xs ring-0">
-            <Card.Content class="pt-6">
-                {#if recentTransactions.length === 0}
-                    <EmptyState title="Belum ada transaksi" description="Daftarkan member dan lakukan top-up atau tap wahana untuk melihat riwayat transaksi." />
-                {:else}
-                    <div class="space-y-3 sm:hidden">
-                        {#each recentTransactions as tx}
-                            <div class="rounded-lg border border-border p-3 space-y-1.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-money text-xs font-semibold">{tx.transaction_number}</span>
-                                    <Badge variant="secondary">{txTypeLabel(tx.type)}</Badge>
-                                </div>
-                                <p class="text-sm font-semibold">{tx.member_name}</p>
-                                <div class="flex items-center justify-between text-xs text-muted-foreground">
-                                    <span>{tx.transacted_at_wib} WIB</span>
-                                    <span class="font-money text-sm font-bold text-foreground">{formatIdr(tx.total_amount)}</span>
-                                </div>
-                            </div>
-                        {/each}
-                    </div>
-
-                    <div tabindex="0" role="region" aria-label="Tabel transaksi terbaru" class="hidden sm:block overflow-x-auto">
-                        <Table.Root>
-                            <Table.Header>
-                                <Table.Row>
-                                    <Table.Head>No. Transaksi</Table.Head>
-                                    <Table.Head>Tipe</Table.Head>
-                                    <Table.Head>Member</Table.Head>
-                                    <Table.Head>Detail</Table.Head>
-                                    <Table.Head>Waktu (WIB)</Table.Head>
-                                    <Table.Head class="text-right">Nominal</Table.Head>
-                                </Table.Row>
-                            </Table.Header>
-                            <Table.Body>
-                                {#each recentTransactions as tx}
-                                    <Table.Row>
-                                        <Table.Cell class="font-money text-xs">{tx.transaction_number}</Table.Cell>
-                                        <Table.Cell><Badge variant="secondary">{txTypeLabel(tx.type)}</Badge></Table.Cell>
-                                        <Table.Cell class="font-medium">{tx.member_name}</Table.Cell>
-                                        <Table.Cell class="text-xs text-muted-foreground">{tx.summary}</Table.Cell>
-                                        <Table.Cell class="text-xs text-muted-foreground">{tx.transacted_at_wib}</Table.Cell>
-                                        <Table.Cell class="font-money text-right font-semibold">{formatIdr(tx.total_amount)}</Table.Cell>
-                                    </Table.Row>
-                                {/each}
-                            </Table.Body>
-                        </Table.Root>
-                    </div>
-                {/if}
-            </Card.Content>
-        </Card.Root>
-    </section>
+    <DashboardActivitySection {wahanaBreakdown} {openShifts} {recentTransactions} />
 </AppShell>

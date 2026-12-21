@@ -14,7 +14,7 @@ class WebDashboardTest extends TestCase
     use CreatesPlaygroundFixtures;
     use RefreshDatabase;
 
-    public function test_owner_web_dashboard_full_operational_workflow(): void
+    public function test_owner_web_dashboard_is_monitoring_only_for_transactions(): void
     {
         $owner = $this->createStaff(UserRole::Owner, '123456');
         $cashier = $this->createStaff(UserRole::Cashier);
@@ -22,8 +22,6 @@ class WebDashboardTest extends TestCase
         Setting::current();
 
         $this->get('/login')->assertOk();
-
-        // Unauthenticated redirect to login
         $this->get('/dashboard')->assertRedirect('/login');
 
         // Login as owner
@@ -32,7 +30,7 @@ class WebDashboardTest extends TestCase
             'password' => 'password',
         ])->assertRedirect('/dashboard');
 
-        // Visit main Inertia pages
+        // Visit all Inertia monitoring & management pages
         $this->get('/dashboard')->assertOk();
         $this->get('/shifts')->assertOk();
         $this->get('/members')->assertOk();
@@ -44,7 +42,31 @@ class WebDashboardTest extends TestCase
         $this->get('/devices')->assertOk();
         $this->get('/settings')->assertOk();
 
-        // Update settings (free card issuance = 0, replacement = 15000)
+        // Transactional mutations are disabled on Web (Flutter POS API only)
+        $this->post('/shifts/open', ['opening_cash' => 100000])->assertStatus(404);
+        $this->post('/members', [
+            'full_name' => 'Web Member',
+            'phone_number' => '081277778888',
+            'card_uid' => 'AABB1122',
+            'idempotency_key' => (string) Str::uuid7(),
+        ])->assertStatus(405);
+        $this->post('/wallet/topups', [
+            'card_uid' => 'AABB1122',
+            'amount' => 50000,
+            'payment_method' => 'cash',
+            'idempotency_key' => (string) Str::uuid7(),
+        ])->assertStatus(404);
+        $this->post('/wallet/adjustments', [
+            'member_id' => (string) Str::uuid7(),
+            'signed_amount' => 10000,
+            'reason' => 'Test blocked',
+            'pin' => '123456',
+        ])->assertStatus(404);
+
+        // Read-only ledger integrity verification still works
+        $this->post('/wallet/reconcile')->assertRedirect();
+
+        // Owner settings update still works
         $this->patch('/settings', [
             'playground_name' => 'Playground Test',
             'playground_address' => 'Jakarta',
@@ -61,22 +83,6 @@ class WebDashboardTest extends TestCase
             'receipt_paper_width' => 80,
             'auto_print_receipt' => true,
             'receipt_copies' => 2,
-        ])->assertRedirect();
-
-        // Open shift + register member + topup via Web
-        $this->post('/shifts/open', ['opening_cash' => 100000])->assertRedirect();
-        $this->post('/members', [
-            'full_name' => 'Web Member',
-            'phone_number' => '081277778888',
-            'card_uid' => 'AABB1122',
-            'idempotency_key' => (string) Str::uuid7(),
-        ])->assertRedirect();
-
-        $this->post('/wallet/topups', [
-            'card_uid' => 'AABB1122',
-            'amount' => 50000,
-            'payment_method' => 'cash',
-            'idempotency_key' => (string) Str::uuid7(),
         ])->assertRedirect();
 
         // Web PDF, Excel, CSV downloads

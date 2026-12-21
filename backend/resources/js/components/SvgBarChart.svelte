@@ -1,6 +1,6 @@
 <script lang="ts">
     import * as Tooltip from '@/components/ui/tooltip';
-    import { formatIdr } from '$lib/format';
+    import { formatCompactIdr, formatIdr } from '$lib/format';
 
     type SeriesItem = {
         label: string;
@@ -13,118 +13,121 @@
         primaryLabel,
         secondaryLabel = '',
         items,
-        minSlots = 14,
     }: {
         title: string;
         primaryLabel: string;
         secondaryLabel?: string;
         items: SeriesItem[];
-        minSlots?: number;
     } = $props();
 
     const maxVal = $derived.by(() => {
         const vals = items.flatMap((i) => [i.primary, i.secondary ?? 0]);
-        return Math.max(1, ...vals);
+        return Math.max(0, ...vals);
     });
 
-    const peakVal = $derived.by(() => {
-        const vals = items.map((i) => i.primary);
-        return vals.length ? Math.max(...vals) : 0;
-    });
+    const scaleMax = $derived(maxVal > 0 ? maxVal : 4);
+    const yTicks = $derived([scaleMax, scaleMax * 0.75, scaleMax * 0.5, scaleMax * 0.25, 0]);
+    const totalPrimary = $derived(items.reduce((acc, i) => acc + i.primary, 0));
 
-    const paddedSlots = $derived.by(() => {
-        const count = Math.max(items.length, minSlots);
-        const padCount = Math.max(0, count - items.length);
-        const placeholders: Array<SeriesItem | null> = Array.from({ length: padCount }, () => null);
-        return [...placeholders, ...items];
-    });
-
-    const startAxisLabel = $derived(items[0]?.label ?? '-');
-    const midAxisLabel = $derived(items.length > 2 ? items[Math.floor(items.length / 2)].label : '');
-    const endAxisLabel = $derived(items[items.length - 1]?.label ?? '-');
+    const labelStep = $derived(items.length > 12 ? Math.ceil(items.length / 8) : items.length > 8 ? 2 : 1);
 </script>
 
 <div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-4 font-medium text-muted-foreground">
+    <Tooltip.Provider delayDuration={0}>
+        <div class="flex gap-3" role="img" aria-label={title}>
+            <!-- Y-axis ticks -->
+            <div class="font-money flex h-56 shrink-0 flex-col justify-between pb-6 text-right text-[11px] text-muted-foreground">
+                {#each yTicks as tick}
+                    <span>{maxVal > 0 ? formatCompactIdr(Math.round(tick)) : Math.round(tick)}</span>
+                {/each}
+            </div>
+
+            <!-- Dashed grid & bars -->
+            <div class="relative min-w-0 flex-1">
+                <div class="relative flex h-50 flex-col justify-between">
+                    {#each yTicks as _}
+                        <div class="w-full border-t border-dashed border-border"></div>
+                    {/each}
+
+                    {#if items.length === 0}
+                        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                            <p class="rounded-md bg-background/90 px-3 py-1.5 text-xs text-muted-foreground">
+                                Belum ada data transaksi pada periode ini
+                            </p>
+                        </div>
+                    {:else}
+                        <div class="absolute inset-0 flex items-end gap-1.5 px-1 sm:gap-2.5">
+                            {#each items as slot}
+                                {@const pHeight = slot.primary > 0 ? Math.max(4, Math.round((slot.primary / scaleMax) * 100)) : 0}
+                                {@const sHeight = slot.secondary && slot.secondary > 0 ? Math.max(4, Math.round((slot.secondary / scaleMax) * 100)) : 0}
+                                <Tooltip.Root>
+                                    <Tooltip.Trigger>
+                                        {#snippet child({ props })}
+                                            <button
+                                                type="button"
+                                                class="flex h-full min-w-0 flex-1 items-end justify-center gap-0.5 rounded-t-sm px-0.5 transition-colors hover:bg-muted/70 sm:gap-1"
+                                                aria-label={`${slot.label}: ${formatIdr(slot.primary)}`}
+                                                {...props}
+                                            >
+                                                <span
+                                                    class="w-full max-w-5 rounded-t-sm bg-(--chart-1) transition-all"
+                                                    style="height: {pHeight}%"
+                                                ></span>
+                                                {#if secondaryLabel && slot.secondary !== undefined}
+                                                    <span
+                                                        class="w-full max-w-5 rounded-t-sm bg-(--chart-2) transition-all"
+                                                        style="height: {sHeight}%"
+                                                    ></span>
+                                                {/if}
+                                            </button>
+                                        {/snippet}
+                                    </Tooltip.Trigger>
+                                    <Tooltip.Content side="top" class="font-money text-xs">
+                                        <p class="font-sans font-semibold">{slot.label}</p>
+                                        <p>{primaryLabel}: {formatIdr(slot.primary)}</p>
+                                        {#if secondaryLabel && slot.secondary !== undefined}
+                                            <p>{secondaryLabel}: {formatIdr(slot.secondary)}</p>
+                                        {/if}
+                                    </Tooltip.Content>
+                                </Tooltip.Root>
+                            {/each}
+                        </div>
+                    {/if}
+                </div>
+
+                <!-- X-axis labels -->
+                <div class="font-money mt-2 flex h-4 items-center justify-between gap-1 px-1 text-[11px] text-muted-foreground">
+                    {#if items.length === 0}
+                        <span>-</span>
+                        <span>WIB</span>
+                    {:else}
+                        {#each items as slot, idx}
+                            <span class="flex-1 truncate text-center">
+                                {idx % labelStep === 0 || idx === items.length - 1 ? slot.label.slice(5) : ''}
+                            </span>
+                        {/each}
+                    {/if}
+                </div>
+            </div>
+        </div>
+    </Tooltip.Provider>
+
+    <!-- Bottom legend matching reference -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+        <div class="flex flex-wrap items-center gap-4 font-medium text-foreground">
             <span class="inline-flex items-center gap-1.5">
-                <span class="inline-block size-2.5 rounded-xs bg-(--chart-1)" aria-hidden="true"></span>
+                <span class="inline-block size-2 rounded-full bg-(--chart-1)" aria-hidden="true"></span>
                 {primaryLabel}
             </span>
             {#if secondaryLabel}
                 <span class="inline-flex items-center gap-1.5">
-                    <span class="inline-block size-2.5 rounded-xs bg-(--chart-2)" aria-hidden="true"></span>
+                    <span class="inline-block size-2 rounded-full bg-(--chart-2)" aria-hidden="true"></span>
                     {secondaryLabel}
                 </span>
             {/if}
         </div>
         <span class="font-money text-muted-foreground">
-            Peak: <span class="font-semibold text-foreground">{formatIdr(peakVal)}</span>
+            Total {primaryLabel}: <span class="font-semibold text-foreground">{formatIdr(totalPrimary)}</span>
         </span>
     </div>
-
-    {#if items.length === 0}
-        <div class="rounded-lg border border-sidebar-border/70 bg-muted/30 p-4">
-            <div class="flex h-44 items-end gap-1.5">
-                {#each Array.from({ length: minSlots }) as _}
-                    <div class="h-full flex-1 rounded-xs bg-muted"></div>
-                {/each}
-            </div>
-            <p class="mt-3 text-center text-xs text-muted-foreground">
-                Belum ada data transaksi pada periode ini untuk {title}.
-            </p>
-        </div>
-    {:else}
-        <Tooltip.Provider delayDuration={0}>
-            <div class="rounded-lg border border-sidebar-border/70 bg-muted/30 p-3 sm:p-4" role="img" aria-label={title}>
-                <div class="flex h-48 items-end gap-1 sm:gap-1.5">
-                    {#each paddedSlots as slot}
-                        {#if slot === null}
-                            <div class="h-full flex-1 rounded-xs bg-muted"></div>
-                        {:else}
-                            {@const pHeight = slot.primary > 0 ? Math.max(4, Math.round((slot.primary / maxVal) * 100)) : 0}
-                            {@const sHeight = slot.secondary && slot.secondary > 0 ? Math.max(4, Math.round((slot.secondary / maxVal) * 100)) : 0}
-                            <Tooltip.Root>
-                                <Tooltip.Trigger>
-                                    {#snippet child({ props })}
-                                        <button
-                                            type="button"
-                                            class="group flex h-full flex-1 items-end gap-0.5 rounded-xs bg-muted p-0.5 transition-colors hover:bg-accent"
-                                            aria-label={`${slot.label}: ${formatIdr(slot.primary)}`}
-                                            {...props}
-                                        >
-                                            <span
-                                                class="w-full rounded-xs bg-(--chart-1) transition-all"
-                                                style="height: {pHeight}%"
-                                            ></span>
-                                            {#if secondaryLabel && slot.secondary !== undefined}
-                                                <span
-                                                    class="w-full rounded-xs bg-(--chart-2) transition-all"
-                                                    style="height: {sHeight}%"
-                                                ></span>
-                                            {/if}
-                                        </button>
-                                    {/snippet}
-                                </Tooltip.Trigger>
-                                <Tooltip.Content side="top" class="font-money text-xs">
-                                    <p class="font-sans font-semibold">{slot.label}</p>
-                                    <p>{primaryLabel}: {formatIdr(slot.primary)}</p>
-                                    {#if secondaryLabel && slot.secondary !== undefined}
-                                        <p>{secondaryLabel}: {formatIdr(slot.secondary)}</p>
-                                    {/if}
-                                </Tooltip.Content>
-                            </Tooltip.Root>
-                        {/if}
-                    {/each}
-                </div>
-                <div class="font-money mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>{startAxisLabel}</span>
-                    {#if midAxisLabel}
-                        <span>{midAxisLabel}</span>
-                    {/if}
-                    <span>{endAxisLabel}</span>
-                </div>
-            </div>
-        </Tooltip.Provider>
-    {/if}
 </div>

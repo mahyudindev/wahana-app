@@ -2,28 +2,17 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Enums\CardStatus;
-use App\Enums\MemberStatus;
-use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\MemberCard;
 use App\Models\Setting;
-use App\Services\AuditLogger;
 use App\Services\CardNormalizer;
-use App\Services\MemberCardService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class MemberController extends Controller
 {
-    public function __construct(
-        private readonly MemberCardService $memberCards,
-        private readonly AuditLogger $audit,
-    ) {}
-
     public function index(Request $request): Response
     {
         $search = trim((string) $request->query('search', ''));
@@ -67,33 +56,6 @@ class MemberController extends Controller
             'filters' => ['search' => $search, 'status' => $status],
             'cardIssuanceFee' => Setting::current()->card_issuance_fee,
         ]);
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'full_name' => ['required', 'string', 'min:2', 'max:120'],
-            'phone_number' => ['required', 'string', 'min:9', 'max:25'],
-            'card_uid' => ['required', 'string', 'min:4', 'max:32'],
-            'date_of_birth' => ['nullable', 'date'],
-            'gender' => ['nullable', 'in:L,P'],
-            'notes' => ['nullable', 'string', 'max:500'],
-            'payment_method' => ['nullable', 'in:cash,noncash'],
-            'idempotency_key' => ['nullable', 'uuid'],
-        ]);
-
-        $res = $this->memberCards->registerMemberWithCard(
-            $validated,
-            $request->user(),
-            null,
-            $validated['idempotency_key'] ?? null
-        );
-
-        /** @var Member $member */
-        $member = $res['body']['data']['member'];
-
-        return redirect()->route('members.show', $member->id)
-            ->with('success', "Member {$member->full_name} ({$member->member_code}) berhasil didaftarkan.");
     }
 
     public function show(Member $member): Response
@@ -146,79 +108,5 @@ class MemberController extends Controller
             'ledger' => $ledger,
             'cardReplacementFee' => Setting::current()->card_replacement_fee,
         ]);
-    }
-
-    public function update(Request $request, Member $member): RedirectResponse
-    {
-        $validated = $request->validate([
-            'full_name' => ['required', 'string', 'min:2', 'max:120'],
-            'phone_number' => ['required', 'string', 'min:9', 'max:25'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        $member->update([
-            'full_name' => trim($validated['full_name']),
-            'phone_number' => CardNormalizer::normalizePhone($validated['phone_number']),
-            'notes' => $validated['notes'] ?? null,
-            'updated_by' => $request->user()->id,
-        ]);
-
-        $this->audit->log('member.updated', 'member', $member->id, [], $request->user());
-
-        return back()->with('success', 'Profil member diperbarui.');
-    }
-
-    public function updateStatus(Request $request, Member $member): RedirectResponse
-    {
-        $validated = $request->validate([
-            'status' => ['required', 'in:active,suspended,blocked'],
-        ]);
-
-        $member->update([
-            'status' => MemberStatus::from($validated['status']),
-            'updated_by' => $request->user()->id,
-        ]);
-
-        $this->audit->log('member.status_changed', 'member', $member->id, ['status' => $validated['status']], $request->user());
-
-        return back()->with('success', "Status member diubah menjadi {$validated['status']}.");
-    }
-
-    public function blockCard(Request $request, MemberCard $card): RedirectResponse
-    {
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'min:3', 'max:255'],
-            'status' => ['nullable', 'in:blocked,lost'],
-        ]);
-
-        $targetStatus = ($validated['status'] ?? 'blocked') === 'lost' ? CardStatus::Lost : CardStatus::Blocked;
-        $this->memberCards->blockCard($card, $validated['reason'], $request->user(), $targetStatus);
-
-        return back()->with('success', "Kartu {$card->uid} berhasil diblokir.");
-    }
-
-    public function replaceCard(Request $request, MemberCard $card): RedirectResponse
-    {
-        $validated = $request->validate([
-            'new_uid' => ['required', 'string', 'min:4', 'max:32'],
-            'reason' => ['required', 'string', 'min:3', 'max:255'],
-            'payment_method' => ['nullable', 'in:cash,noncash'],
-            'idempotency_key' => ['nullable', 'uuid'],
-        ]);
-
-        $res = $this->memberCards->replaceCard(
-            $card,
-            $validated['new_uid'],
-            $validated['reason'],
-            $request->user(),
-            PaymentMethod::from($validated['payment_method'] ?? 'cash'),
-            null,
-            $validated['idempotency_key'] ?? null
-        );
-
-        $newUid = $res['body']['data']['new_card']->uid;
-        $balance = number_format($res['body']['data']['wallet']->balance, 0, ',', '.');
-
-        return back()->with('success', "Kartu lama diganti ke {$newUid}. Saldo member tetap utuh: Rp {$balance}.");
     }
 }

@@ -1,16 +1,16 @@
 <script lang="ts">
-    import { page, router, useForm } from '@inertiajs/svelte';
+    import { router } from '@inertiajs/svelte';
     import AppShell from '@/components/AppShell.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
     import ShadcnSelect from '@/components/ShadcnSelect.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
-    import * as Dialog from '@/components/ui/dialog';
     import { Button } from '@/components/ui/button';
     import { Badge } from '@/components/ui/badge';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
-    import { formatIdr, newIdempotencyKey, txTypeLabel } from '$lib/format';
+    import { formatIdr, txTypeLabel } from '$lib/format';
+    import Smartphone from '@lucide/svelte/icons/smartphone';
 
     let {
         transactions,
@@ -20,10 +20,8 @@
         filters: { search: string; type: string };
     } = $props();
 
-    const perms = $derived((page.props as any).auth?.user?.permissions ?? {});
     let search = $state(filters.search);
     let type = $state(filters.type);
-    let refundTarget = $state<any>(null);
 
     const txTypeOptions = [
         { value: '', label: 'Semua Tipe' },
@@ -35,18 +33,6 @@
         { value: 'REVERSAL', label: 'Reversal' },
     ];
 
-    const refundTypeOptions = [
-        { value: 'REFUND', label: 'Refund (Pengembalian Dana)' },
-        { value: 'REVERSAL', label: 'Reversal (Pembatalan Kesalahan Tap)' },
-    ];
-
-    const refundForm = useForm({
-        reason: '',
-        pin: '',
-        refund_type: 'REFUND',
-        idempotency_key: newIdempotencyKey(),
-    });
-
     function runFilter(e?: SubmitEvent): void {
         e?.preventDefault();
         router.get('/transactions', {
@@ -54,50 +40,44 @@
             ...(type ? { type } : {}),
         }, { preserveState: true, replace: true });
     }
-
-    function openRefund(tx: any): void {
-        refundTarget = tx;
-        refundForm.reset();
-        refundForm.refund_type = 'REFUND';
-        refundForm.idempotency_key = newIdempotencyKey();
-    }
-
-    function submitRefund(e: SubmitEvent): void {
-        e.preventDefault();
-        if (!refundTarget) return;
-        refundForm.post(`/transactions/${refundTarget.id}/refund`, {
-            onSuccess: () => {
-                refundTarget = null;
-            },
-        });
-    }
 </script>
 
-<AppShell title="Riwayat Transaksi" subtitle="Daftar transaksi bermain, top-up, biaya kartu, dan refund">
-    <Card.Root>
+<AppShell
+    title="Riwayat Transaksi"
+    subtitle="Mode pantau (read-only) · Seluruh transaksi bermain & refund diproses di Flutter POS"
+>
+    <div class="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+        <Smartphone class="size-4 shrink-0 text-[#1d69d4]" aria-hidden="true" />
+        <span>Otorisasi refund dan pembatalan transaksi dilakukan dengan PIN Supervisor melalui terminal Flutter POS.</span>
+    </div>
+
+    <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0">
         <Card.Content class="p-4">
             <form onsubmit={runFilter} class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
                 <div class="space-y-1.5">
                     <Label for="tx_search">Cari Nomor Transaksi / Nama Member</Label>
-                    <Input id="tx_search" type="search" placeholder="TRX-... atau nama member" bind:value={search} class="min-h-[44px]" />
+                    <Input id="tx_search" type="search" placeholder="TRX-... atau nama member" bind:value={search} class="min-h-[42px]" />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="tx_type">Tipe Transaksi</Label>
                     <ShadcnSelect id="tx_type" bind:value={type} options={txTypeOptions} onValueChange={() => runFilter()} />
                 </div>
-                <Button type="submit" class="min-h-[44px]">Filter Transaksi</Button>
+                <Button type="submit" class="min-h-[42px]">Filter Transaksi</Button>
             </form>
         </Card.Content>
     </Card.Root>
 
-    <Card.Root>
+    <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0">
         <Card.Content class="pt-6">
             {#if transactions.data.length === 0}
-                <EmptyState title="Tidak ada transaksi ditemukan" description="Ubah filter atau lakukan transaksi melalui POS dan menu Wallet." />
+                <EmptyState
+                    title="Tidak ada transaksi ditemukan"
+                    description="Ubah filter pencarian atau tunggu transaksi masuk dari terminal Flutter POS."
+                />
             {:else}
                 <div class="space-y-3 sm:hidden">
                     {#each transactions.data as tx}
-                        <div class="rounded-lg border border-border p-4 space-y-2">
+                        <div class="space-y-2 rounded-lg border border-border p-4">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-money text-xs font-semibold">{tx.transaction_number}</span>
                                 <Badge variant="secondary">{txTypeLabel(tx.type)}</Badge>
@@ -108,15 +88,15 @@
                                 <span class="font-money font-bold">{formatIdr(tx.total_amount)}</span>
                                 {#if tx.is_refunded}
                                     <Badge variant="destructive">Sudah Di-refund</Badge>
-                                {:else if tx.can_refund && perms.approve_refund}
-                                    <Button variant="outline" size="sm" class="min-h-[36px]" onclick={() => openRefund(tx)}>Refund PIN</Button>
+                                {:else}
+                                    <span class="text-xs text-muted-foreground">{tx.payment_method}</span>
                                 {/if}
                             </div>
                         </div>
                     {/each}
                 </div>
 
-                <div tabindex="0" role="region" aria-label="Tabel seluruh transaksi" class="hidden sm:block overflow-x-auto">
+                <div tabindex="0" role="region" aria-label="Tabel seluruh transaksi" class="hidden overflow-x-auto sm:block">
                     <Table.Root>
                         <Table.Header>
                             <Table.Row>
@@ -127,7 +107,7 @@
                                 <Table.Head>Detail / Wahana</Table.Head>
                                 <Table.Head>Staf / Terminal</Table.Head>
                                 <Table.Head class="text-right">Nominal</Table.Head>
-                                <Table.Head class="text-right">Status / Aksi</Table.Head>
+                                <Table.Head class="text-right">Status</Table.Head>
                             </Table.Row>
                         </Table.Header>
                         <Table.Body>
@@ -143,8 +123,6 @@
                                     <Table.Cell class="text-right">
                                         {#if tx.is_refunded}
                                             <Badge variant="destructive">Di-refund</Badge>
-                                        {:else if tx.can_refund && perms.approve_refund}
-                                            <Button variant="outline" size="sm" class="min-h-[36px]" onclick={() => openRefund(tx)}>Refund</Button>
                                         {:else}
                                             <span class="text-xs text-muted-foreground">{tx.payment_method}</span>
                                         {/if}
@@ -157,33 +135,4 @@
             {/if}
         </Card.Content>
     </Card.Root>
-
-    <Dialog.Root open={refundTarget !== null} onOpenChange={(o) => { if (!o) refundTarget = null; }}>
-        <Dialog.Content class="sm:max-w-md">
-            <Dialog.Header>
-                <Dialog.Title>Refund Transaksi {refundTarget?.transaction_number}</Dialog.Title>
-                <Dialog.Description>
-                    Saldo sebesar {formatIdr(refundTarget?.total_amount)} akan dikembalikan ke wallet {refundTarget?.member_name}.
-                </Dialog.Description>
-            </Dialog.Header>
-            <form onsubmit={submitRefund} class="space-y-4">
-                <div class="space-y-1.5">
-                    <Label for="ref_type">Jenis Koreksi</Label>
-                    <ShadcnSelect id="ref_type" bind:value={refundForm.refund_type} options={refundTypeOptions} />
-                </div>
-                <div class="space-y-1.5">
-                    <Label for="ref_reason">Alasan Refund (Wajib)</Label>
-                    <Input id="ref_reason" required minlength={3} placeholder="Contoh: Salah tap wahana oleh operator" bind:value={refundForm.reason} class="min-h-[44px]" />
-                </div>
-                <div class="space-y-1.5">
-                    <Label for="ref_pin">PIN Otorisasi Supervisor / Owner</Label>
-                    <Input id="ref_pin" type="password" inputmode="numeric" required bind:value={refundForm.pin} class="min-h-[44px]" />
-                </div>
-                <Dialog.Footer>
-                    <Button type="button" variant="outline" class="min-h-[44px]" onclick={() => (refundTarget = null)}>Batal</Button>
-                    <Button type="submit" variant="destructive" disabled={refundForm.processing} class="min-h-[44px]">Konfirmasi Refund</Button>
-                </Dialog.Footer>
-            </form>
-        </Dialog.Content>
-    </Dialog.Root>
 </AppShell>

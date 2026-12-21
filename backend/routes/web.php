@@ -25,44 +25,28 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Shifts (mandatory cashier control)
-    Route::middleware('role:owner,admin,supervisor,cashier')->group(function () {
+    // Shifts (read-only monitoring; open/close shifts happen in Flutter POS)
+    Route::middleware('role:owner,admin,supervisor,cashier,auditor')->group(function () {
         Route::get('/shifts', [ShiftController::class, 'index'])->name('shifts.index');
-        Route::post('/shifts/open', [ShiftController::class, 'open'])->name('shifts.open');
-        Route::post('/shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
     });
 
-    // Members & Cards
+    // Members & Cards (read-only monitoring; registration & card changes happen in Flutter POS)
     Route::middleware('role:owner,admin,supervisor,cashier,auditor')->group(function () {
         Route::get('/members', [MemberController::class, 'index'])->name('members.index');
         Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
     });
-    Route::middleware('role:owner,admin,supervisor,cashier')->group(function () {
-        Route::post('/members', [MemberController::class, 'store'])->name('members.store');
-        Route::patch('/members/{member}', [MemberController::class, 'update'])->name('members.update');
-        Route::post('/members/{member}/status', [MemberController::class, 'updateStatus'])->name('members.status');
-        Route::post('/cards/{card}/block', [MemberController::class, 'blockCard'])->name('cards.block');
-        Route::post('/cards/{card}/replace', [MemberController::class, 'replaceCard'])->name('cards.replace');
-    });
 
-    // Wallet & Top-Up
+    // Wallet & Ledger (read-only monitoring; top-up & adjustments happen in Flutter POS)
     Route::middleware('role:owner,admin,supervisor,cashier,auditor')->group(function () {
         Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
     });
-    Route::middleware('role:owner,admin,supervisor,cashier')->group(function () {
-        Route::post('/wallet/topups', [WalletController::class, 'topup'])->name('wallet.topups');
-    });
     Route::middleware('role:owner,supervisor')->group(function () {
-        Route::post('/wallet/adjustments', [WalletController::class, 'adjust'])->name('wallet.adjustments');
         Route::post('/wallet/reconcile', [WalletController::class, 'reconcile'])->name('wallet.reconcile');
     });
 
-    // Transactions & Refunds
+    // Transactions (read-only monitoring; play charges & refunds happen in Flutter POS)
     Route::middleware('role:owner,admin,supervisor,cashier,operator,auditor')->group(function () {
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
-    });
-    Route::middleware('role:owner,supervisor')->group(function () {
-        Route::post('/transactions/{transaction}/refund', [TransactionController::class, 'refund'])->name('transactions.refund');
     });
 
     // Wahana

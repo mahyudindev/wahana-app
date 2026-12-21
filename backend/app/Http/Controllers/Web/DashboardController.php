@@ -7,7 +7,6 @@ use App\Models\PosDevice;
 use App\Models\Shift;
 use App\Models\Transaction;
 use App\Services\ReportService;
-use App\Services\ShiftService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,7 +15,6 @@ class DashboardController extends Controller
 {
     public function __construct(
         private readonly ReportService $reports,
-        private readonly ShiftService $shifts,
     ) {}
 
     public function index(Request $request): Response
@@ -72,7 +70,6 @@ class DashboardController extends Controller
             'wahanaBreakdown' => $this->reports->wahanaBreakdown($period['from_utc'], $period['to_utc'], $filters),
             'recentTransactions' => $recentTransactions,
             'openShifts' => $openShifts,
-            'myOpenShift' => $this->shifts->currentOpenForUser($request->user()),
             'devices' => $devices,
         ]);
     }

@@ -1,13 +1,8 @@
 import { expect, test } from '@playwright/test';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 
-function uniqueUid(): string {
-    return crypto.randomBytes(4).toString('hex').toUpperCase();
-}
-
-test.describe('Owner & Cashier Web Dashboard E2E', () => {
-    test('login, responsive navigation, theme toggle, member/wallet/shift workflow, and PDF/Excel downloads', async ({ page, isMobile }) => {
+test.describe('Owner Monitoring Web Dashboard E2E', () => {
+    test('login, KostPOS navy theme, read-only monitoring pages, settings, and PDF/Excel downloads', async ({ page, isMobile }) => {
         const consoleErrors: string[] = [];
         const pageErrors: string[] = [];
         page.on('console', (msg) => {
@@ -28,14 +23,19 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
         await page.waitForURL('**/dashboard');
         await expect(page.getByRole('heading', { level: 1 })).toContainText('Ringkasan Operasional');
 
-        // 2. Zero horizontal overflow, full-width layout, & strict Light Mode enforcement
+        // Confirm no transactional CTA buttons exist on Owner dashboard
+        await expect(page.getByRole('link', { name: /Buka Shift Kasir|Top-Up \/ Kasir/i })).toHaveCount(0);
+
+        // 2. Zero horizontal overflow, full-width layout, Light Mode only, & KostPOS navy sidebar color
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow).toBeLessThanOrEqual(1);
         if (!isMobile) {
             await page.setViewportSize({ width: 1920, height: 1080 });
             const rect = await page.locator('#main-content').boundingBox();
             expect(rect).toBeTruthy();
-            expect((rect!.x + rect!.width)).toBeGreaterThanOrEqual(1910);
+            expect(rect!.x + rect!.width).toBeGreaterThanOrEqual(1910);
+            const sidebarBg = await page.locator('[data-sidebar="sidebar"]').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+            expect(sidebarBg).toBe('rgb(18, 65, 124)');
             await page.setViewportSize({ width: 1280, height: 720 });
         }
 
@@ -63,7 +63,7 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
             await page.getByRole('button', { name: 'Perluas sidebar' }).click();
         }
 
-        // 4. Settings: configure free/custom card pricing & thermal printer defaults via shadcn Select
+        // 4. Settings: configure free/custom card pricing & thermal printer defaults
         await page.goto('/settings');
         await expect(page.getByRole('heading', { level: 1 })).toContainText('Pengaturan & Audit Log');
         await page.getByLabel(/Biaya Kartu Baru/i).fill('10000');
@@ -99,55 +99,33 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
         await page.locator('#set_copies').click();
         await page.getByRole('option', { name: '1 Lembar' }).click();
         await page.getByRole('button', { name: 'Simpan Pengaturan' }).click();
-        const restoredToast = page.locator('[data-sonner-toast]').filter({ hasText: 'Pengaturan Playground dan tarif kartu berhasil disimpan.' }).first();
-        await expect(restoredToast).toBeVisible();
+        await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Pengaturan Playground dan tarif kartu berhasil disimpan.' }).first()).toBeVisible();
 
-        // 5. Open Shift if not open
+        // 5. Verify Shifts, Members, Wallet, Transactions are strictly read-only monitoring
         await page.goto('/shifts');
-        const closeBtn = page.getByRole('button', { name: /Tutup Shift & Hitung Kas/i });
-        if ((await closeBtn.count()) === 0) {
-            await page.getByLabel('Modal Awal Kasir (IDR)').fill('100000');
-            await page.getByRole('button', { name: 'Buka Shift Sekarang' }).click();
-            await expect(page.getByText(/Shift .* berhasil dibuka/)).toBeVisible();
-        }
+        await expect(page.getByText(/Mode pantau \(read-only\)/i)).toBeVisible();
+        await expect(page.getByRole('button', { name: /Buka Shift Sekarang|Tutup Shift/i })).toHaveCount(0);
 
-        // 6. Register Member (mandatory Name + Phone + NFC UID)
-        const uid1 = uniqueUid();
-        const uid2 = uniqueUid();
-        const memberName = `Anak E2E ${uid1}`;
         await page.goto('/members');
-        await page.getByRole('button', { name: 'Daftarkan Member' }).click();
-        await page.getByLabel('Nama Lengkap Member').fill(memberName);
-        await page.getByLabel('Nomor HP (Wajib)').fill('081299887766');
-        await page.getByLabel('UID Kartu NFC (Hex)').fill(uid1);
-        await page.getByRole('button', { name: 'Simpan & Aktifkan Kartu' }).click();
+        await expect(page.getByText(/Mode pantau \(read-only\)/i)).toBeVisible();
+        await expect(page.getByRole('button', { name: /Daftarkan Member/i })).toHaveCount(0);
 
-        await page.waitForURL('**/members/*');
-        const memberUrl = page.url();
-        await expect(page.getByRole('heading', { level: 1 })).toContainText(memberName);
-
-        // 7. Top-Up Wallet
         await page.goto('/wallet');
-        await page.getByLabel('Atau UID Kartu NFC').fill(uid1);
-        await page.getByRole('button', { name: '100.000' }).click();
-        await page.getByRole('button', { name: 'Proses Top-Up Saldo' }).click();
-        await expect(page.getByText(/Top-up .* berhasil\. Saldo baru: Rp 100\.000/)).toBeVisible();
+        await expect(page.getByText(/Mode pantau \(read-only\)/i)).toBeVisible();
+        await expect(page.getByRole('button', { name: /Proses Top-Up Saldo|Penyesuaian PIN/i })).toHaveCount(0);
 
-        // 8. Replace Lost Card on Member Detail preserving Rp 100.000 balance
-        await page.goto(memberUrl);
-        await page.getByRole('button', { name: 'Ganti Kartu Hilang' }).click();
-        await page.getByLabel('UID Kartu Baru (Hex)').fill(uid2);
-        await page.getByRole('button', { name: 'Terbitkan Kartu Pengganti' }).click();
-        await expect(page.getByText(/Kartu lama diganti ke .* Saldo member tetap utuh: Rp 100\.000/)).toBeVisible();
+        await page.goto('/transactions');
+        await expect(page.getByText(/Mode pantau \(read-only\)/i)).toBeVisible();
+        await expect(page.getByRole('button', { name: /Refund PIN|^Refund$/i })).toHaveCount(0);
 
-        // 9. Verify Wahana, Transactions, Staff, Devices pages load with zero overflow
-        for (const path of ['/wahana', '/transactions', '/staff', '/devices']) {
+        // 6. Verify remaining management pages load with zero horizontal overflow
+        for (const path of ['/wahana', '/staff', '/devices', '/shifts', '/members', '/wallet', '/transactions']) {
             await page.goto(path);
             const pathOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             expect(pathOverflow, `Horizontal overflow on ${path}`).toBeLessThanOrEqual(1);
         }
 
-        // 10. Reports & PDF / Excel / CSV Downloads
+        // 7. Reports & PDF / Excel Downloads
         await page.goto('/reports');
         await expect(page.getByRole('heading', { level: 1 })).toContainText('Laporan Keuangan & Analitik');
 
@@ -166,12 +144,6 @@ test.describe('Owner & Cashier Web Dashboard E2E', () => {
         const excelPath = await excelDownload.path();
         expect(excelPath).toBeTruthy();
         expect(fs.readFileSync(excelPath!).subarray(0, 2).toString()).toBe('PK');
-
-        // 11. Close Shift cleanly
-        await page.goto('/shifts');
-        await page.getByRole('button', { name: /Tutup Shift & Hitung Kas/i }).click();
-        await page.getByRole('button', { name: 'Konfirmasi Tutup Shift' }).click();
-        await expect(page.getByText(/Shift .* ditutup\. Selisih kas: Rp 0/)).toBeVisible();
 
         expect(consoleErrors, 'Browser console errors').toEqual([]);
         expect(pageErrors, 'Uncaught page errors').toEqual([]);

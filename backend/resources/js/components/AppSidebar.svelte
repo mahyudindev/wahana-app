@@ -41,9 +41,9 @@
             title: 'Platform',
             items: [
                 { label: 'Dashboard', href: '/dashboard', match: '/dashboard', icon: LayoutGrid, show: true },
-                { label: 'Shift Kasir', href: '/shifts', match: '/shifts', icon: Clock, show: !!perms.operate_cashier },
+                { label: 'Shift Kasir', href: '/shifts', match: '/shifts', icon: Clock, show: !!perms.operate_cashier || !!perms.view_reports },
                 { label: 'Member & Kartu', href: '/members', match: '/members', icon: Users, show: !!perms.operate_cashier || !!perms.view_reports },
-                { label: 'Wallet & Top-Up', href: '/wallet', match: '/wallet', icon: Wallet, show: !!perms.operate_cashier || !!perms.view_reports },
+                { label: 'Wallet & Ledger', href: '/wallet', match: '/wallet', icon: Wallet, show: !!perms.operate_cashier || !!perms.view_reports },
                 { label: 'Transaksi', href: '/transactions', match: '/transactions', icon: ReceiptText, show: true },
             ],
         },
@@ -84,14 +84,18 @@
     }
 </script>
 
-<Sidebar.Root collapsible="icon" variant="inset" aria-label="Navigasi dashboard">
-    <Sidebar.Header>
+<Sidebar.Root collapsible="icon" variant="sidebar" class="border-r border-sidebar-border" aria-label="Navigasi dashboard">
+    <Sidebar.Header class="border-b border-sidebar-border/80 px-3 py-3.5">
         <Sidebar.Menu>
             <Sidebar.MenuItem>
-                <Sidebar.MenuButton size="lg" tooltipContent={playground.name}>
+                <Sidebar.MenuButton
+                    size="lg"
+                    tooltipContent={playground.name}
+                    class="rounded-lg bg-white/10 text-white hover:bg-white/15 hover:text-white data-active:bg-white/15"
+                >
                     {#snippet child({ props })}
                         <a href="/dashboard" onclick={closeMobile} {...props}>
-                            <div class="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-sidebar-border bg-sidebar-primary">
+                            <div class="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white/15 ring-1 ring-white/25">
                                 <img
                                     src={playground.logo_url}
                                     alt={playground.name}
@@ -101,8 +105,8 @@
                                 />
                             </div>
                             <div class="ml-1 grid flex-1 text-left text-sm leading-tight">
-                                <span class="truncate font-semibold">{playground.name}</span>
-                                <span class="truncate text-xs text-muted-foreground">Cashless Platform</span>
+                                <span class="truncate font-semibold tracking-tight text-white">{playground.name}</span>
+                                <span class="truncate text-[11px] text-[#b8d0ec]">Owner Monitoring</span>
                             </div>
                         </a>
                     {/snippet}
@@ -111,22 +115,24 @@
         </Sidebar.Menu>
     </Sidebar.Header>
 
-    <Sidebar.Content>
+    <Sidebar.Content class="py-2">
         <nav aria-label={sidebar.isMobile ? 'Menu mobile' : 'Menu utama'} class="flex flex-1 flex-col gap-1">
             {#each navGroups as group}
                 {@const visibleItems = group.items.filter((i) => i.show)}
                 {#if visibleItems.length > 0}
-                    <Sidebar.Group class="px-2 py-1">
-                        <Sidebar.GroupLabel>{group.title}</Sidebar.GroupLabel>
+                    <Sidebar.Group class="px-2.5 py-1.5">
+                        <Sidebar.GroupLabel class="px-2 text-[11px] font-medium tracking-wide text-[#b8d0ec]">
+                            {group.title}
+                        </Sidebar.GroupLabel>
                         <Sidebar.GroupContent>
-                            <Sidebar.Menu>
+                            <Sidebar.Menu class="gap-1">
                                 {#each visibleItems as item}
                                     {@const active = isActive(item.match)}
                                     <Sidebar.MenuItem>
                                         <Sidebar.MenuButton
                                             isActive={active}
                                             tooltipContent={item.label}
-                                            class="min-h-[38px]"
+                                            class="min-h-[38px] rounded-lg px-2.5 text-[#dce8f7] hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:font-semibold data-active:text-white data-active:shadow-xs data-active:hover:bg-sidebar-primary data-active:hover:text-white"
                                         >
                                             {#snippet child({ props })}
                                                 <a
@@ -150,7 +156,7 @@
         </nav>
     </Sidebar.Content>
 
-    <Sidebar.Footer>
+    <Sidebar.Footer class="border-t border-sidebar-border/80 px-2.5 py-3">
         <Sidebar.Menu>
             <Sidebar.MenuItem>
                 <DropdownMenu.Root>
@@ -159,11 +165,11 @@
                             <Sidebar.MenuButton
                                 size="lg"
                                 tooltipContent={user?.name ?? 'Akun'}
-                                class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                                class="rounded-lg text-white hover:bg-sidebar-accent hover:text-white data-[state=open]:bg-sidebar-accent data-[state=open]:text-white"
                                 {...props}
                             >
-                                <UserInfo {user} />
-                                <ChevronsUpDown class="ml-auto size-4" aria-hidden="true" />
+                                <UserInfo {user} inverted={true} />
+                                <ChevronsUpDown class="ml-auto size-4 text-[#b8d0ec]" aria-hidden="true" />
                             </Sidebar.MenuButton>
                         {/snippet}
                     </DropdownMenu.Trigger>

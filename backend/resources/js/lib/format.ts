@@ -35,12 +35,20 @@ export function txTypeLabel(type: string): string {
     return map[type] ?? type;
 }
 
+export function formatCompactIdr(amount: number | null | undefined): string {
+    const val = Number(amount ?? 0);
+    if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1).replace('.0', '')}M`;
+    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1).replace('.0', '')}jt`;
+    if (val >= 1_000) return `${Math.round(val / 1_000)}rb`;
+    return String(val);
+}
+
 export function statusBadgeClass(status: string): string {
     switch (status) {
         case 'active':
         case 'open':
         case 'completed':
-            return 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white';
+            return 'bg-emerald-700 text-white';
         case 'pending':
             return 'bg-amber-400 text-slate-950';
         case 'suspended':

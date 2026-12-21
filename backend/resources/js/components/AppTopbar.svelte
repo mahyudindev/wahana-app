@@ -18,8 +18,8 @@
     const user = $derived((page.props as any).auth?.user);
 </script>
 
-<header class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border/70 px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 sm:px-6 lg:px-4">
-    <div class="flex min-w-0 items-center gap-2">
+<header class="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4 sm:px-6">
+    <div class="flex min-w-0 items-center gap-2.5">
         {#if sidebar.isMobile}
             <Button
                 type="button"
@@ -37,7 +37,7 @@
                 type="button"
                 variant="ghost"
                 size="icon"
-                class="-ml-1 size-7 text-foreground hover:bg-accent"
+                class="-ml-1.5 size-8 text-muted-foreground hover:bg-muted hover:text-foreground"
                 aria-label={sidebar.open ? 'Ciutkan sidebar' : 'Perluas sidebar'}
                 aria-expanded={sidebar.open}
                 onclick={() => sidebar.toggle()}
@@ -56,7 +56,7 @@
     </div>
 
     {#if user}
-        <Badge variant="secondary" class="shrink-0 font-normal">
+        <Badge variant="outline" class="shrink-0 border-[#bfdbfe] bg-[#eff6ff] font-medium text-[#12417c]">
             {user.role_label}
         </Badge>
     {/if}

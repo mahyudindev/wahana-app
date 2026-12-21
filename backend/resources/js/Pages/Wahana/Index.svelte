@@ -158,7 +158,7 @@
                                     <Table.Cell class="font-money text-right">{formatIdr(w.price)}</Table.Cell>
                                     <Table.Cell class="font-money text-right">{w.weekend_price !== null ? formatIdr(w.weekend_price) : '-'}</Table.Cell>
                                     <Table.Cell class="font-money text-right">{formatNumber(w.guest_count)}</Table.Cell>
-                                    <Table.Cell class="font-money text-right font-semibold text-teal-700">{formatIdr(w.revenue)}</Table.Cell>
+                                    <Table.Cell class="font-money text-right font-semibold text-emerald-700">{formatIdr(w.revenue)}</Table.Cell>
                                     <Table.Cell><Badge class={statusBadgeClass(w.status)}>{w.status}</Badge></Table.Cell>
                                     {#if perms.manage_operations}
                                         <Table.Cell class="text-right">

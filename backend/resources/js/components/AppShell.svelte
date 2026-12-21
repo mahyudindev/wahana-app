@@ -102,10 +102,10 @@
 <Sidebar.Provider class="min-h-dvh w-full">
     <AppSidebar />
 
-    <Sidebar.Inset class="min-w-0 overflow-x-clip">
+    <Sidebar.Inset class="min-w-0 overflow-x-clip bg-background">
         <AppTopbar {breadcrumbs} />
 
-        <div id="main-content" tabindex="-1" class="flex w-full flex-1 flex-col gap-4 p-4 sm:p-6">
+        <div id="main-content" tabindex="-1" class="flex w-full flex-1 flex-col gap-5 p-4 sm:p-6">
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <Heading {title} description={subtitle} />
                 {#if actions}
