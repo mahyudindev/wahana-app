@@ -93,43 +93,47 @@
 
 <AppShell title="Laporan Keuangan & Analitik" subtitle="Pemisahan eksplisit antara Top-Up Liability, Play Revenue, dan Biaya Kartu">
     <Card.Root>
-        <Card.Content class="p-4 space-y-4">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-                <div class="space-y-1.5">
-                    <Label for="rpt_period">Periode</Label>
-                    <ShadcnSelect id="rpt_period" bind:value={period} options={periodOptions} onValueChange={applyFilters} />
-                </div>
-                {#if period === 'custom'}
-                    <div class="space-y-1.5">
-                        <Label for="rpt_from">Dari (WIB)</Label>
-                        <ShadcnDatePicker id="rpt_from" bind:value={from} />
+        <Card.Content>
+            <div class="flex flex-wrap items-end justify-between gap-2">
+                <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
+                    <div class="space-y-1 sm:w-28 xl:w-32">
+                        <Label for="rpt_period" class="text-xs">Periode</Label>
+                        <ShadcnSelect id="rpt_period" bind:value={period} options={periodOptions} onValueChange={applyFilters} />
                     </div>
-                    <div class="space-y-1.5">
-                        <Label for="rpt_to">Sampai (WIB)</Label>
-                        <ShadcnDatePicker id="rpt_to" bind:value={to} />
+                    {#if period === 'custom'}
+                        <div class="space-y-1 sm:w-36">
+                            <Label for="rpt_from" class="text-xs">Dari (WIB)</Label>
+                            <ShadcnDatePicker id="rpt_from" bind:value={from} />
+                        </div>
+                        <div class="space-y-1 sm:w-36">
+                            <Label for="rpt_to" class="text-xs">Sampai (WIB)</Label>
+                            <ShadcnDatePicker id="rpt_to" bind:value={to} />
+                        </div>
+                    {/if}
+                    <div class="space-y-1 sm:w-36 xl:w-40">
+                        <Label for="rpt_device" class="text-xs">Terminal POS</Label>
+                        <ShadcnSelect id="rpt_device" bind:value={deviceId} options={deviceOptions} onValueChange={applyFilters} />
                     </div>
-                {/if}
-                <div class="space-y-1.5">
-                    <Label for="rpt_device">Terminal POS</Label>
-                    <ShadcnSelect id="rpt_device" bind:value={deviceId} options={deviceOptions} onValueChange={applyFilters} />
+                    <div class="space-y-1 sm:w-32 xl:w-36">
+                        <Label for="rpt_staff" class="text-xs">Kasir / Operator</Label>
+                        <ShadcnSelect id="rpt_staff" bind:value={staffId} options={staffOptions} onValueChange={applyFilters} />
+                    </div>
+                    <div class="space-y-1 sm:w-36 xl:w-40">
+                        <Label for="rpt_wahana" class="text-xs">Wahana</Label>
+                        <ShadcnSelect id="rpt_wahana" bind:value={wahanaId} options={wahanaOptions} onValueChange={applyFilters} />
+                    </div>
+                    {#if period === 'custom'}
+                        <Button type="button" variant="secondary" onclick={applyFilters} class="col-span-2 sm:col-span-1">
+                            Terapkan
+                        </Button>
+                    {/if}
                 </div>
-                <div class="space-y-1.5">
-                    <Label for="rpt_staff">Kasir / Operator</Label>
-                    <ShadcnSelect id="rpt_staff" bind:value={staffId} options={staffOptions} onValueChange={applyFilters} />
-                </div>
-                <div class="space-y-1.5">
-                    <Label for="rpt_wahana">Wahana</Label>
-                    <ShadcnSelect id="rpt_wahana" bind:value={wahanaId} options={wahanaOptions} onValueChange={applyFilters} />
-                </div>
-            </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
-                <Button type="button" variant="secondary" onclick={applyFilters}>Terapkan Filter</Button>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex w-full flex-wrap items-center gap-1.5 sm:ms-auto sm:w-auto">
                     <Button
                         variant="default"
                         href={`/reports/export/pdf?${exportQuery}`}
-                        class="gap-1.5 bg-[#800020] text-white hover:bg-[#66001a]"
+                        class="gap-1.5 bg-[#800020] px-2.5 text-xs text-white hover:bg-[#66001a]"
                     >
                         <FileText aria-hidden="true" />
                         <span>Download PDF</span>
@@ -137,12 +141,12 @@
                     <Button
                         variant="default"
                         href={`/reports/export/excel?${exportQuery}`}
-                        class="gap-1.5 bg-[#1d6f42] text-white hover:bg-[#165834]"
+                        class="gap-1.5 bg-[#1d6f42] px-2.5 text-xs text-white hover:bg-[#165834]"
                     >
                         <FileSpreadsheet aria-hidden="true" />
                         <span>Download Excel (.xlsx)</span>
                     </Button>
-                    <Button variant="outline" href={`/reports/export/csv?${exportQuery}`} class="gap-1.5">
+                    <Button variant="outline" href={`/reports/export/csv?${exportQuery}`} class="gap-1.5 px-2.5 text-xs">
                         <Download aria-hidden="true" />
                         <span>Download CSV</span>
                     </Button>
@@ -151,7 +155,7 @@
         </Card.Content>
     </Card.Root>
 
-    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Net Play Revenue" value={formatIdr(overview.net_play_revenue)} hint={`Gross ${formatIdr(overview.gross_play_revenue)}`} tone="revenue" />
         <StatCard label="Pendapatan Biaya Kartu" value={formatIdr(overview.card_fee_revenue)} hint="Kartu baru & pengganti" tone="revenue" />
         <StatCard label="Volume Top-Up (Liability)" value={formatIdr(overview.topup_volume)} hint={`Tunai ${formatIdr(overview.cash_collected)}`} tone="liability" />
