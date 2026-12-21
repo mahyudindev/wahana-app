@@ -21,6 +21,8 @@ class Member extends Model
         'gender',
         'status',
         'notes',
+        'loyalty_stamp_count',
+        'loyalty_free_tickets',
         'anonymized_at',
         'created_by',
         'updated_by',
@@ -31,6 +33,8 @@ class Member extends Model
         return [
             'status' => MemberStatus::class,
             'date_of_birth' => 'date',
+            'loyalty_stamp_count' => 'integer',
+            'loyalty_free_tickets' => 'integer',
             'anonymized_at' => 'datetime',
         ];
     }

@@ -219,6 +219,8 @@ class MemberCardService
                 'full_name' => $member->full_name,
                 'masked_phone' => CardNormalizer::maskPhone($member->phone_number),
                 'status' => $member->status->value,
+                'loyalty_stamp_count' => (int) ($member->loyalty_stamp_count ?? 0),
+                'loyalty_free_tickets' => (int) ($member->loyalty_free_tickets ?? 0),
             ],
             'wallet' => [
                 'id' => $member->wallet->id,

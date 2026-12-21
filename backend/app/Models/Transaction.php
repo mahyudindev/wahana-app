@@ -26,6 +26,7 @@ class Transaction extends Model
         'actor_user_id',
         'payment_method',
         'total_amount',
+        'is_loyalty_free',
         'reference_transaction_id',
         'idempotency_key',
         'notes',
@@ -38,6 +39,7 @@ class Transaction extends Model
             'type' => TransactionType::class,
             'payment_method' => PaymentMethod::class,
             'total_amount' => 'integer',
+            'is_loyalty_free' => 'boolean',
             'transacted_at' => 'datetime',
         ];
     }

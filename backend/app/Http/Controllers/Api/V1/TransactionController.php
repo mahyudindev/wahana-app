@@ -68,9 +68,11 @@ class TransactionController extends Controller
     public function entry(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'card_uid' => ['required', 'string', 'min:4', 'max:32'],
+            'card_uid' => ['nullable', 'string', 'min:4', 'max:32'],
             'ticket_type_id' => ['required', 'uuid'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'payment_method' => ['nullable', 'in:wallet,cash,noncash'],
+            'redeem_free' => ['nullable', 'boolean'],
         ]);
 
         /** @var PosDevice|null $device */
@@ -78,11 +80,13 @@ class TransactionController extends Controller
 
         $result = $this->entryService->chargeEntry(
             operator: $request->user(),
-            rawCardUid: $validated['card_uid'],
+            rawCardUid: $validated['card_uid'] ?? null,
             ticketTypeId: $validated['ticket_type_id'],
             quantity: (int) ($validated['quantity'] ?? 1),
             device: $device,
             idempotencyKey: $request->header('Idempotency-Key'),
+            paymentMethod: $validated['payment_method'] ?? 'wallet',
+            redeemFree: (bool) ($validated['redeem_free'] ?? false),
         );
 
         return response()->json($result['body'], $result['status']);
