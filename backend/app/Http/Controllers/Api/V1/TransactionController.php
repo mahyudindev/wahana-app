@@ -73,7 +73,7 @@ class TransactionController extends Controller
             'quantity' => ['nullable', 'integer', 'min:1', 'max:20'],
         ]);
 
-        /** @var PosDevice $device */
+        /** @var PosDevice|null $device */
         $device = $request->attributes->get('pos_device');
 
         $result = $this->entryService->chargeEntry(

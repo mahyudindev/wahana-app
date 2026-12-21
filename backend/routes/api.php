@@ -84,9 +84,9 @@ Route::prefix('v1')->group(function () {
         Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])
             ->middleware('role:owner,admin');
 
-        // Transactions & Entry Charge
+        // Transactions & Entry Charge (POS device header optional for simplified email/password login)
         Route::post('/transactions/entry', [TransactionController::class, 'entry'])
-            ->middleware(['pos.device:required', 'role:owner,admin,supervisor,cashier,operator', 'throttle:api-financial']);
+            ->middleware(['role:owner,admin,supervisor,cashier,operator', 'throttle:api-financial']);
         Route::get('/transactions', [TransactionController::class, 'index'])
             ->middleware('role:owner,admin,supervisor,cashier,auditor');
         Route::get('/transactions/by-idempotency/{key}', [TransactionController::class, 'byIdempotencyKey'])
