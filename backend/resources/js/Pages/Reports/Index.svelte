@@ -26,7 +26,6 @@
         shifts,
         topMembers,
         devices,
-        staffList,
         wahanaList,
     }: {
         filters: Record<string, string>;
@@ -37,7 +36,6 @@
         shifts: Array<any>;
         topMembers: Array<any>;
         devices: Array<any>;
-        staffList: Array<any>;
         wahanaList: Array<any>;
     } = $props();
 
@@ -45,7 +43,6 @@
     let from = $state(filters.from ?? '');
     let to = $state(filters.to ?? '');
     let deviceId = $state(filters.pos_device_id ?? '');
-    let staffId = $state(filters.actor_user_id ?? '');
     let wahanaId = $state(filters.wahana_id ?? '');
 
     const periodOptions = [
@@ -59,10 +56,6 @@
         { value: '', label: 'Semua Terminal' },
         ...devices.map((d) => ({ value: d.id, label: `${d.device_code} - ${d.name}` })),
     ]);
-    const staffOptions = $derived([
-        { value: '', label: 'Semua Staf' },
-        ...staffList.map((st) => ({ value: st.id, label: st.name })),
-    ]);
     const wahanaOptions = $derived([
         { value: '', label: 'Semua Wahana' },
         ...wahanaList.map((w) => ({ value: w.id, label: w.name })),
@@ -73,7 +66,6 @@
             period,
             ...(period === 'custom' ? { from, to } : {}),
             ...(deviceId ? { pos_device_id: deviceId } : {}),
-            ...(staffId ? { actor_user_id: staffId } : {}),
             ...(wahanaId ? { wahana_id: wahanaId } : {}),
         }, { preserveState: true, replace: true });
     }
@@ -85,7 +77,6 @@
             params.set('to', to);
         }
         if (deviceId) params.set('pos_device_id', deviceId);
-        if (staffId) params.set('actor_user_id', staffId);
         if (wahanaId) params.set('wahana_id', wahanaId);
         return params.toString();
     });
@@ -114,11 +105,7 @@
                         <Label for="rpt_device" class="text-xs">Terminal POS</Label>
                         <ShadcnSelect id="rpt_device" bind:value={deviceId} options={deviceOptions} onValueChange={applyFilters} />
                     </div>
-                    <div class="space-y-1 sm:w-32 xl:w-36">
-                        <Label for="rpt_staff" class="text-xs">Kasir / Operator</Label>
-                        <ShadcnSelect id="rpt_staff" bind:value={staffId} options={staffOptions} onValueChange={applyFilters} />
-                    </div>
-                    <div class="space-y-1 sm:w-36 xl:w-40">
+                    <div class="col-span-2 space-y-1 sm:col-span-1 sm:w-36 xl:w-40">
                         <Label for="rpt_wahana" class="text-xs">Wahana</Label>
                         <ShadcnSelect id="rpt_wahana" bind:value={wahanaId} options={wahanaOptions} onValueChange={applyFilters} />
                     </div>

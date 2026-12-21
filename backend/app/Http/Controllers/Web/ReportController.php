@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\PosDevice;
-use App\Models\User;
 use App\Models\Wahana;
 use App\Services\AuditLogger;
 use App\Services\Exports\ExcelReportExporter;
@@ -36,7 +35,6 @@ class ReportController extends Controller
                 'from' => $period['from_wib'],
                 'to' => $period['to_wib'],
                 'pos_device_id' => $filters['pos_device_id'] ?? '',
-                'actor_user_id' => $filters['actor_user_id'] ?? '',
                 'wahana_id' => $filters['wahana_id'] ?? '',
                 'type' => $filters['type'] ?? '',
             ],
@@ -47,7 +45,6 @@ class ReportController extends Controller
             'shifts' => $this->reports->cashierShifts($period['from_utc'], $period['to_utc']),
             'topMembers' => $this->reports->topActiveMembers($period['from_utc'], $period['to_utc']),
             'devices' => PosDevice::query()->select(['id', 'device_code', 'name'])->orderBy('device_code')->get(),
-            'staffList' => User::query()->select(['id', 'name', 'role'])->orderBy('name')->get(),
             'wahanaList' => Wahana::query()->select(['id', 'code', 'name'])->orderBy('name')->get(),
         ]);
     }
