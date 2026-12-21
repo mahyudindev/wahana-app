@@ -130,8 +130,8 @@ test.describe('Owner Monitoring Web Dashboard E2E', () => {
         }
 
         // 7. Reports & PDF / Excel Downloads
-        await page.goto('/reports');
-        await expect(page.getByRole('heading', { level: 1 })).toContainText('Laporan Keuangan & Analitik');
+        await page.goto('/reports?tab=summary');
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Ringkasan Laporan');
 
         const [pdfDownload] = await Promise.all([
             page.waitForEvent('download'),

@@ -46,12 +46,13 @@ test.describe('Interactive Controls, Tabs, Modals & Tablet Breakpoint Audit', ()
         await page.getByRole('button', { name: 'Simpan' }).click();
         await expect(page.getByText(/Pengeluaran Beli Sabun Uji berhasil dicatat/)).toBeVisible();
 
-        // Reports 3 tabs click-through
-        await page.goto('/reports');
-        for (const tabName of ['Laporan Transaksi', 'Laporan Pengeluaran', 'Ringkasan Laporan']) {
-            await page.getByRole('tab', { name: tabName }).click();
-            await expect(page.getByRole('tab', { name: tabName })).toHaveAttribute('data-state', 'active');
-        }
+        // Reports sidebar submenu navigation
+        await page.goto('/reports?tab=summary');
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Ringkasan Laporan');
+        await page.goto('/reports?tab=transactions');
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Laporan Transaksi');
+        await page.goto('/reports?tab=expenses');
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Laporan Pengeluaran');
 
         // Settings Audit Logs tab
         await page.goto('/settings');

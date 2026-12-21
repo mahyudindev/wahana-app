@@ -28,9 +28,12 @@ class ReportController extends Controller
     public function index(Request $request): Response
     {
         $filters = $request->only(['period', 'from', 'to', 'pos_device_id', 'ticket_type_id', 'expense_category', 'type']);
+        $rawTab = (string) $request->query('tab', 'summary');
+        $activeTab = in_array($rawTab, ['summary', 'transactions', 'expenses'], true) ? $rawTab : 'summary';
         $period = $this->reports->resolvePeriod($filters);
 
         return Inertia::render('Reports/Index', [
+            'activeTab' => $activeTab,
             'filters' => [
                 'period' => $filters['period'] ?? 'this_month',
                 'from' => $period['from_wib'],

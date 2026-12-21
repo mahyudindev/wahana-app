@@ -8,7 +8,6 @@
     import ShadcnDatePicker from '@/components/ShadcnDatePicker.svelte';
     import * as Card from '@/components/ui/card';
     import * as Table from '@/components/ui/table';
-    import * as Tabs from '@/components/ui/tabs';
     import { Button } from '@/components/ui/button';
     import { Label } from '@/components/ui/label';
     import { Badge } from '@/components/ui/badge';
@@ -18,6 +17,7 @@
     import Download from '@lucide/svelte/icons/download';
 
     let {
+        activeTab = 'summary',
         filters,
         overview,
         dailySeries,
@@ -29,6 +29,7 @@
         ticketList,
         expenseCategories,
     }: {
+        activeTab?: 'summary' | 'transactions' | 'expenses';
         filters: Record<string, string>;
         overview: Record<string, number>;
         dailySeries: Array<any>;
@@ -47,6 +48,25 @@
     let deviceId = $state(filters.pos_device_id ?? '');
     let ticketTypeId = $state(filters.ticket_type_id ?? '');
     let expenseCategory = $state(filters.expense_category ?? '');
+
+    const pageMeta = $derived.by(() => {
+        if (activeTab === 'transactions') {
+            return {
+                title: 'Laporan Transaksi',
+                subtitle: 'Rincian transaksi tiket masuk, top-up, biaya kartu, dan refund (WIB)',
+            };
+        }
+        if (activeTab === 'expenses') {
+            return {
+                title: 'Laporan Pengeluaran',
+                subtitle: 'Rincian biaya operasional, perawatan, perlengkapan, dan gaji (WIB)',
+            };
+        }
+        return {
+            title: 'Ringkasan Laporan',
+            subtitle: 'Ringkasan pendapatan tiket masuk, pengeluaran operasional, dan laba bersih',
+        };
+    });
 
     const periodOptions = [
         { value: 'today', label: 'Hari Ini' },
@@ -70,6 +90,7 @@
 
     function applyFilters(): void {
         router.get('/reports', {
+            tab: activeTab,
             period,
             ...(period === 'custom' ? { from, to } : {}),
             ...(deviceId ? { pos_device_id: deviceId } : {}),
@@ -91,7 +112,7 @@
     });
 </script>
 
-<AppShell title="Laporan Keuangan & Analitik" subtitle="Ringkasan pendapatan tiket masuk, pengeluaran operasional, dan laba bersih">
+<AppShell title={pageMeta.title} subtitle={pageMeta.subtitle}>
     <Card.Root>
         <Card.Content>
             <div class="flex flex-wrap items-end justify-between gap-2">
@@ -110,18 +131,22 @@
                             <ShadcnDatePicker id="rpt_to" bind:value={to} />
                         </div>
                     {/if}
-                    <div class="space-y-1 sm:w-36 xl:w-40">
-                        <Label for="rpt_device" class="text-xs">Terminal POS</Label>
-                        <ShadcnSelect id="rpt_device" bind:value={deviceId} options={deviceOptions} onValueChange={applyFilters} />
-                    </div>
-                    <div class="space-y-1 sm:w-36 xl:w-40">
-                        <Label for="rpt_ticket" class="text-xs">Paket / Tiket</Label>
-                        <ShadcnSelect id="rpt_ticket" bind:value={ticketTypeId} options={ticketOptions} onValueChange={applyFilters} />
-                    </div>
-                    <div class="col-span-2 space-y-1 sm:col-span-1 sm:w-36">
-                        <Label for="rpt_exp_cat" class="text-xs">Kategori Beban</Label>
-                        <ShadcnSelect id="rpt_exp_cat" bind:value={expenseCategory} options={expenseCatOptions} onValueChange={applyFilters} />
-                    </div>
+                    {#if activeTab !== 'expenses'}
+                        <div class="space-y-1 sm:w-36 xl:w-40">
+                            <Label for="rpt_device" class="text-xs">Terminal POS</Label>
+                            <ShadcnSelect id="rpt_device" bind:value={deviceId} options={deviceOptions} onValueChange={applyFilters} />
+                        </div>
+                        <div class="space-y-1 sm:w-36 xl:w-40">
+                            <Label for="rpt_ticket" class="text-xs">Paket / Tiket</Label>
+                            <ShadcnSelect id="rpt_ticket" bind:value={ticketTypeId} options={ticketOptions} onValueChange={applyFilters} />
+                        </div>
+                    {/if}
+                    {#if activeTab !== 'transactions'}
+                        <div class="col-span-2 space-y-1 sm:col-span-1 sm:w-36">
+                            <Label for="rpt_exp_cat" class="text-xs">Kategori Beban</Label>
+                            <ShadcnSelect id="rpt_exp_cat" bind:value={expenseCategory} options={expenseCatOptions} onValueChange={applyFilters} />
+                        </div>
+                    {/if}
                     {#if period === 'custom'}
                         <Button type="button" variant="secondary" onclick={applyFilters} class="col-span-2 sm:col-span-1">
                             Terapkan
@@ -154,153 +179,141 @@
         <StatCard label="Saldo Wallet Mengendap" value={formatIdr(overview.outstanding_wallet_liability)} hint={`Top-Up periode ${formatIdr(overview.topup_volume)}`} tone="purple" />
     </section>
 
-    <Tabs.Root value="summary" class="space-y-3">
-        <Tabs.List class="flex h-auto w-full flex-wrap justify-start gap-1 sm:w-fit">
-            <Tabs.Trigger value="summary">Ringkasan Laporan</Tabs.Trigger>
-            <Tabs.Trigger value="transactions">Laporan Transaksi</Tabs.Trigger>
-            <Tabs.Trigger value="expenses">Laporan Pengeluaran</Tabs.Trigger>
-        </Tabs.List>
-
-        <Tabs.Content value="summary" class="space-y-3">
-            <Card.Root>
-                <Card.Content class="space-y-4">
-                    <SvgBarChart
-                        title="Pendapatan Tiket vs Pengeluaran Harian (WIB)"
-                        primaryLabel="Pendapatan Tiket"
-                        secondaryLabel="Pengeluaran"
-                        items={dailySeries.map((d) => ({ label: d.date, primary: d.ticket_revenue, secondary: d.expenses }))}
-                    />
-                    <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                        <div tabindex="0" role="region" aria-label="Ringkasan paket dan tiket" class="overflow-x-auto rounded-lg border border-border p-2.5">
-                            <p class="mb-2 text-xs font-semibold text-foreground">Penjualan per Paket / Tiket</p>
-                            {#if ticketBreakdown.length === 0}
-                                <p class="py-4 text-center text-xs text-muted-foreground">Belum ada transaksi tiket masuk.</p>
-                            {:else}
-                                <Table.Root>
-                                    <Table.Header>
+    {#if activeTab === 'summary'}
+        <Card.Root>
+            <Card.Content class="space-y-4">
+                <SvgBarChart
+                    title="Pendapatan Tiket vs Pengeluaran Harian (WIB)"
+                    primaryLabel="Pendapatan Tiket"
+                    secondaryLabel="Pengeluaran"
+                    items={dailySeries.map((d) => ({ label: d.date, primary: d.ticket_revenue, secondary: d.expenses }))}
+                />
+                <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                    <div tabindex="0" role="region" aria-label="Ringkasan paket dan tiket" class="overflow-x-auto rounded-lg border border-border p-2.5">
+                        <p class="mb-2 text-xs font-semibold text-foreground">Penjualan per Paket / Tiket</p>
+                        {#if ticketBreakdown.length === 0}
+                            <p class="py-4 text-center text-xs text-muted-foreground">Belum ada transaksi tiket masuk.</p>
+                        {:else}
+                            <Table.Root>
+                                <Table.Header>
+                                    <Table.Row>
+                                        <Table.Head>Paket / Tiket</Table.Head>
+                                        <Table.Head class="text-right">Unit</Table.Head>
+                                        <Table.Head class="text-right">Pengunjung</Table.Head>
+                                        <Table.Head class="text-right">Pendapatan</Table.Head>
+                                    </Table.Row>
+                                </Table.Header>
+                                <Table.Body>
+                                    {#each ticketBreakdown as t}
                                         <Table.Row>
-                                            <Table.Head>Paket / Tiket</Table.Head>
-                                            <Table.Head class="text-right">Unit</Table.Head>
-                                            <Table.Head class="text-right">Pengunjung</Table.Head>
-                                            <Table.Head class="text-right">Pendapatan</Table.Head>
+                                            <Table.Cell class="font-medium">{t.ticket_name}</Table.Cell>
+                                            <Table.Cell class="font-money text-right">{formatNumber(t.qty_sold)}</Table.Cell>
+                                            <Table.Cell class="font-money text-right">{formatNumber(t.guest_count)}</Table.Cell>
+                                            <Table.Cell class="font-money text-right font-semibold">{formatIdr(t.gross_revenue)}</Table.Cell>
                                         </Table.Row>
-                                    </Table.Header>
-                                    <Table.Body>
-                                        {#each ticketBreakdown as t}
-                                            <Table.Row>
-                                                <Table.Cell class="font-medium">{t.ticket_name}</Table.Cell>
-                                                <Table.Cell class="font-money text-right">{formatNumber(t.qty_sold)}</Table.Cell>
-                                                <Table.Cell class="font-money text-right">{formatNumber(t.guest_count)}</Table.Cell>
-                                                <Table.Cell class="font-money text-right font-semibold">{formatIdr(t.gross_revenue)}</Table.Cell>
-                                            </Table.Row>
-                                        {/each}
-                                    </Table.Body>
-                                </Table.Root>
-                            {/if}
-                        </div>
-
-                        <div tabindex="0" role="region" aria-label="Ringkasan kategori pengeluaran" class="overflow-x-auto rounded-lg border border-border p-2.5">
-                            <p class="mb-2 text-xs font-semibold text-foreground">Pengeluaran per Kategori</p>
-                            {#if expenseBreakdown.length === 0}
-                                <p class="py-4 text-center text-xs text-muted-foreground">Belum ada pengeluaran pada periode ini.</p>
-                            {:else}
-                                <Table.Root>
-                                    <Table.Header>
-                                        <Table.Row>
-                                            <Table.Head>Kategori</Table.Head>
-                                            <Table.Head class="text-right">Jumlah</Table.Head>
-                                            <Table.Head class="text-right">Total</Table.Head>
-                                        </Table.Row>
-                                    </Table.Header>
-                                    <Table.Body>
-                                        {#each expenseBreakdown as c}
-                                            <Table.Row>
-                                                <Table.Cell class="font-medium">{c.label}</Table.Cell>
-                                                <Table.Cell class="font-money text-right">{formatNumber(c.expense_count)}</Table.Cell>
-                                                <Table.Cell class="font-money text-right font-semibold text-red-700">{formatIdr(c.total_amount)}</Table.Cell>
-                                            </Table.Row>
-                                        {/each}
-                                    </Table.Body>
-                                </Table.Root>
-                            {/if}
-                        </div>
+                                    {/each}
+                                </Table.Body>
+                            </Table.Root>
+                        {/if}
                     </div>
-                </Card.Content>
-            </Card.Root>
-        </Tabs.Content>
 
-        <Tabs.Content value="transactions">
-            <Card.Root>
-                <Card.Content>
-                    {#if transactions.length === 0}
-                        <EmptyState title="Belum ada transaksi" description="Belum ada data transaksi pada periode terpilih." />
-                    {:else}
-                        <div tabindex="0" role="region" aria-label="Tabel laporan transaksi" class="overflow-x-auto">
+                    <div tabindex="0" role="region" aria-label="Ringkasan kategori pengeluaran" class="overflow-x-auto rounded-lg border border-border p-2.5">
+                        <p class="mb-2 text-xs font-semibold text-foreground">Pengeluaran per Kategori</p>
+                        {#if expenseBreakdown.length === 0}
+                            <p class="py-4 text-center text-xs text-muted-foreground">Belum ada pengeluaran pada periode ini.</p>
+                        {:else}
                             <Table.Root>
                                 <Table.Header>
                                     <Table.Row>
-                                        <Table.Head>No. Transaksi</Table.Head>
-                                        <Table.Head>Waktu (WIB)</Table.Head>
-                                        <Table.Head>Tipe</Table.Head>
-                                        <Table.Head>Member</Table.Head>
-                                        <Table.Head>Terminal</Table.Head>
-                                        <Table.Head class="text-right">Nominal</Table.Head>
-                                    </Table.Row>
-                                </Table.Header>
-                                <Table.Body>
-                                    {#each transactions as tx}
-                                        <Table.Row>
-                                            <Table.Cell class="font-money text-xs">{tx.transaction_number}</Table.Cell>
-                                            <Table.Cell class="text-xs text-muted-foreground">{tx.transacted_at_wib}</Table.Cell>
-                                            <Table.Cell><Badge variant="secondary">{txTypeLabel(tx.type)}</Badge></Table.Cell>
-                                            <Table.Cell>{tx.member_name}</Table.Cell>
-                                            <Table.Cell class="text-xs text-muted-foreground">{tx.device_name}</Table.Cell>
-                                            <Table.Cell class="font-money text-right font-semibold">{formatIdr(tx.total_amount)}</Table.Cell>
-                                        </Table.Row>
-                                    {/each}
-                                </Table.Body>
-                            </Table.Root>
-                        </div>
-                    {/if}
-                </Card.Content>
-            </Card.Root>
-        </Tabs.Content>
-
-        <Tabs.Content value="expenses">
-            <Card.Root>
-                <Card.Content>
-                    {#if expenses.length === 0}
-                        <EmptyState title="Belum ada pengeluaran" description="Catat biaya operasional melalui menu Pengeluaran." />
-                    {:else}
-                        <div tabindex="0" role="region" aria-label="Tabel laporan pengeluaran" class="overflow-x-auto">
-                            <Table.Root>
-                                <Table.Header>
-                                    <Table.Row>
-                                        <Table.Head>No. Pengeluaran</Table.Head>
-                                        <Table.Head>Waktu (WIB)</Table.Head>
                                         <Table.Head>Kategori</Table.Head>
-                                        <Table.Head>Judul</Table.Head>
-                                        <Table.Head>Metode</Table.Head>
-                                        <Table.Head class="text-right">Nominal</Table.Head>
+                                        <Table.Head class="text-right">Jumlah</Table.Head>
+                                        <Table.Head class="text-right">Total</Table.Head>
                                     </Table.Row>
                                 </Table.Header>
                                 <Table.Body>
-                                    {#each expenses as e}
+                                    {#each expenseBreakdown as c}
                                         <Table.Row>
-                                            <Table.Cell class="font-money text-xs">{e.expense_number}</Table.Cell>
-                                            <Table.Cell class="text-xs text-muted-foreground">{e.spent_at_wib}</Table.Cell>
-                                            <Table.Cell><Badge variant="secondary">{e.category_label}</Badge></Table.Cell>
-                                            <Table.Cell class="font-medium">{e.title}</Table.Cell>
-                                            <Table.Cell class="text-xs">{e.payment_method}</Table.Cell>
-                                            <Table.Cell class="font-money text-right font-semibold text-red-700">{formatIdr(e.amount)}</Table.Cell>
+                                            <Table.Cell class="font-medium">{c.label}</Table.Cell>
+                                            <Table.Cell class="font-money text-right">{formatNumber(c.expense_count)}</Table.Cell>
+                                            <Table.Cell class="font-money text-right font-semibold text-red-700">{formatIdr(c.total_amount)}</Table.Cell>
                                         </Table.Row>
                                     {/each}
                                 </Table.Body>
                             </Table.Root>
-                        </div>
-                    {/if}
-                </Card.Content>
-            </Card.Root>
-        </Tabs.Content>
-    </Tabs.Root>
+                        {/if}
+                    </div>
+                </div>
+            </Card.Content>
+        </Card.Root>
+    {:else if activeTab === 'transactions'}
+        <Card.Root>
+            <Card.Content>
+                {#if transactions.length === 0}
+                    <EmptyState title="Belum ada transaksi" description="Belum ada data transaksi pada periode terpilih." />
+                {:else}
+                    <div tabindex="0" role="region" aria-label="Tabel laporan transaksi" class="overflow-x-auto">
+                        <Table.Root>
+                            <Table.Header>
+                                <Table.Row>
+                                    <Table.Head>No. Transaksi</Table.Head>
+                                    <Table.Head>Waktu (WIB)</Table.Head>
+                                    <Table.Head>Tipe</Table.Head>
+                                    <Table.Head>Member</Table.Head>
+                                    <Table.Head>Terminal</Table.Head>
+                                    <Table.Head class="text-right">Nominal</Table.Head>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                {#each transactions as tx}
+                                    <Table.Row>
+                                        <Table.Cell class="font-money text-xs">{tx.transaction_number}</Table.Cell>
+                                        <Table.Cell class="text-xs text-muted-foreground">{tx.transacted_at_wib}</Table.Cell>
+                                        <Table.Cell><Badge variant="secondary">{txTypeLabel(tx.type)}</Badge></Table.Cell>
+                                        <Table.Cell>{tx.member_name}</Table.Cell>
+                                        <Table.Cell class="text-xs text-muted-foreground">{tx.device_name}</Table.Cell>
+                                        <Table.Cell class="font-money text-right font-semibold">{formatIdr(tx.total_amount)}</Table.Cell>
+                                    </Table.Row>
+                                {/each}
+                            </Table.Body>
+                        </Table.Root>
+                    </div>
+                {/if}
+            </Card.Content>
+        </Card.Root>
+    {:else}
+        <Card.Root>
+            <Card.Content>
+                {#if expenses.length === 0}
+                    <EmptyState title="Belum ada pengeluaran" description="Catat biaya operasional melalui menu Pengeluaran." />
+                {:else}
+                    <div tabindex="0" role="region" aria-label="Tabel laporan pengeluaran" class="overflow-x-auto">
+                        <Table.Root>
+                            <Table.Header>
+                                <Table.Row>
+                                    <Table.Head>No. Pengeluaran</Table.Head>
+                                    <Table.Head>Waktu (WIB)</Table.Head>
+                                    <Table.Head>Kategori</Table.Head>
+                                    <Table.Head>Judul</Table.Head>
+                                    <Table.Head>Metode</Table.Head>
+                                    <Table.Head class="text-right">Nominal</Table.Head>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                {#each expenses as e}
+                                    <Table.Row>
+                                        <Table.Cell class="font-money text-xs">{e.expense_number}</Table.Cell>
+                                        <Table.Cell class="text-xs text-muted-foreground">{e.spent_at_wib}</Table.Cell>
+                                        <Table.Cell><Badge variant="secondary">{e.category_label}</Badge></Table.Cell>
+                                        <Table.Cell class="font-medium">{e.title}</Table.Cell>
+                                        <Table.Cell class="text-xs">{e.payment_method}</Table.Cell>
+                                        <Table.Cell class="font-money text-right font-semibold text-red-700">{formatIdr(e.amount)}</Table.Cell>
+                                    </Table.Row>
+                                {/each}
+                            </Table.Body>
+                        </Table.Root>
+                    </div>
+                {/if}
+            </Card.Content>
+        </Card.Root>
+    {/if}
 </AppShell>

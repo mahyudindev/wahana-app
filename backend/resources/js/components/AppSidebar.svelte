@@ -15,8 +15,15 @@
     import ShieldCheck from '@lucide/svelte/icons/shield-check';
     import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone';
     import Settings from '@lucide/svelte/icons/settings';
+    import ChevronRight from '@lucide/svelte/icons/chevron-right';
     import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
     import LogOut from '@lucide/svelte/icons/log-out';
+
+    type SubItem = {
+        label: string;
+        href: string;
+        tabKey: string;
+    };
 
     type NavItem = {
         label: string;
@@ -24,6 +31,7 @@
         match: string;
         icon: any;
         show: boolean;
+        children?: SubItem[];
     };
 
     type NavGroup = {
@@ -36,6 +44,7 @@
     const perms = $derived(user?.permissions ?? {});
     const playground = $derived((page.props as any).playground ?? { name: 'Playground Arena', logo_url: '/images/playground-logo.jpg' });
     const currentUrl = $derived(page.url ?? '/dashboard');
+    let openGroups = $state<Record<string, boolean>>({});
 
     const navGroups = $derived<NavGroup[]>([
         {
@@ -53,7 +62,18 @@
             items: [
                 { label: 'Paket & Tiket', href: '/tickets', match: '/tickets', icon: Ticket, show: true },
                 { label: 'Pengeluaran', href: '/expenses', match: '/expenses', icon: Receipt, show: !!perms.view_reports },
-                { label: 'Laporan PDF/Excel', href: '/reports', match: '/reports', icon: BarChart3, show: !!perms.view_reports },
+                {
+                    label: 'Laporan',
+                    href: '/reports?tab=summary',
+                    match: '/reports',
+                    icon: BarChart3,
+                    show: !!perms.view_reports,
+                    children: [
+                        { label: 'Ringkasan Laporan', href: '/reports?tab=summary', tabKey: 'summary' },
+                        { label: 'Laporan Transaksi', href: '/reports?tab=transactions', tabKey: 'transactions' },
+                        { label: 'Laporan Pengeluaran', href: '/reports?tab=expenses', tabKey: 'expenses' },
+                    ],
+                },
             ],
         },
         {
@@ -68,6 +88,26 @@
 
     function isActive(match: string): boolean {
         return currentUrl === match || currentUrl.startsWith(match + '/') || currentUrl.startsWith(match + '?');
+    }
+
+    function isSubActive(parentMatch: string, tabKey: string): boolean {
+        if (!isActive(parentMatch)) return false;
+        const query = currentUrl.split('?')[1] ?? '';
+        const activeTab = new URLSearchParams(query).get('tab') ?? 'summary';
+        return activeTab === tabKey;
+    }
+
+    function isGroupOpen(item: NavItem): boolean {
+        if (openGroups[item.match] !== undefined) return openGroups[item.match];
+        return isActive(item.match);
+    }
+
+    function toggleOrVisit(item: NavItem): void {
+        if (sidebar.state === 'collapsed' && !sidebar.isMobile) {
+            router.visit(item.href);
+            return;
+        }
+        openGroups = { ...openGroups, [item.match]: !isGroupOpen(item) };
     }
 
     function closeMobile(): void {
@@ -130,25 +170,63 @@
                             <Sidebar.Menu class="gap-1">
                                 {#each visibleItems as item}
                                     {@const active = isActive(item.match)}
-                                    <Sidebar.MenuItem>
-                                        <Sidebar.MenuButton
-                                            isActive={active}
-                                            tooltipContent={item.label}
-                                            class="h-8 gap-2.5 rounded-md px-2 text-sm font-medium text-white max-lg:h-9 hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:font-medium data-active:text-white data-active:shadow-xs data-active:hover:bg-sidebar-primary data-active:hover:text-white [&_svg]:size-4"
-                                        >
-                                            {#snippet child({ props })}
-                                                <a
-                                                    href={item.href}
-                                                    onclick={closeMobile}
-                                                    aria-current={active ? 'page' : undefined}
-                                                    {...props}
-                                                >
-                                                    <item.icon class="shrink-0" aria-hidden="true" />
-                                                    <span>{item.label}</span>
-                                                </a>
-                                            {/snippet}
-                                        </Sidebar.MenuButton>
-                                    </Sidebar.MenuItem>
+                                    {#if item.children?.length}
+                                        {@const expanded = isGroupOpen(item)}
+                                        <Sidebar.MenuItem>
+                                            <Sidebar.MenuButton
+                                                isActive={active && !expanded}
+                                                tooltipContent={item.label}
+                                                aria-expanded={expanded}
+                                                onclick={() => toggleOrVisit(item)}
+                                                class="h-8 gap-2.5 rounded-md px-2 text-sm font-medium text-white max-lg:h-9 hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:font-medium data-active:text-white data-active:shadow-xs data-active:hover:bg-sidebar-primary data-active:hover:text-white [&_svg]:size-4"
+                                            >
+                                                <item.icon class="shrink-0" aria-hidden="true" />
+                                                <span class="flex-1 truncate text-left">{item.label}</span>
+                                                <ChevronRight
+                                                    class="size-3.5! shrink-0 text-[#b8d0ec] transition-transform duration-150 {expanded ? 'rotate-90' : ''}"
+                                                    aria-hidden="true"
+                                                />
+                                            </Sidebar.MenuButton>
+                                            {#if expanded}
+                                                <Sidebar.MenuSub class="mx-3 mt-1 gap-0.5 border-white/20 px-2 py-0.5">
+                                                    {#each item.children as sub}
+                                                        {@const subActive = isSubActive(item.match, sub.tabKey)}
+                                                        <Sidebar.MenuSubItem>
+                                                            <Sidebar.MenuSubButton
+                                                                href={sub.href}
+                                                                isActive={subActive}
+                                                                onclick={closeMobile}
+                                                                aria-current={subActive ? 'page' : undefined}
+                                                                class="h-7 rounded-md px-2 text-[13px] font-medium text-[#dce8f7] max-lg:h-8 hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:text-white data-active:shadow-xs"
+                                                            >
+                                                                <span>{sub.label}</span>
+                                                            </Sidebar.MenuSubButton>
+                                                        </Sidebar.MenuSubItem>
+                                                    {/each}
+                                                </Sidebar.MenuSub>
+                                            {/if}
+                                        </Sidebar.MenuItem>
+                                    {:else}
+                                        <Sidebar.MenuItem>
+                                            <Sidebar.MenuButton
+                                                isActive={active}
+                                                tooltipContent={item.label}
+                                                class="h-8 gap-2.5 rounded-md px-2 text-sm font-medium text-white max-lg:h-9 hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:font-medium data-active:text-white data-active:shadow-xs data-active:hover:bg-sidebar-primary data-active:hover:text-white [&_svg]:size-4"
+                                            >
+                                                {#snippet child({ props })}
+                                                    <a
+                                                        href={item.href}
+                                                        onclick={closeMobile}
+                                                        aria-current={active ? 'page' : undefined}
+                                                        {...props}
+                                                    >
+                                                        <item.icon class="shrink-0" aria-hidden="true" />
+                                                        <span>{item.label}</span>
+                                                    </a>
+                                                {/snippet}
+                                            </Sidebar.MenuButton>
+                                        </Sidebar.MenuItem>
+                                    {/if}
                                 {/each}
                             </Sidebar.Menu>
                         </Sidebar.GroupContent>
