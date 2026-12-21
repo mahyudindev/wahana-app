@@ -32,7 +32,7 @@
 
 <AppShell
     title="Pantau Wallet & Ledger"
-    subtitle="Mode pantau (read-only) · Top-up & penyesuaian saldo dilakukan di terminal Flutter POS"
+    subtitle="Saldo member dan buku besar ledger (WIB)"
 >
     {#snippet actions()}
         {#if perms.approve_refund}
@@ -42,11 +42,6 @@
             </Button>
         {/if}
     {/snippet}
-
-    <div class="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-        <Smartphone class="size-4 shrink-0 text-[#1d69d4]" aria-hidden="true" />
-        <span>Top-up tunai/non-tunai dan koreksi saldo dengan PIN Supervisor hanya diproses melalui aplikasi Flutter POS.</span>
-    </div>
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <StatCard

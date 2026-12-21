@@ -101,21 +101,25 @@ test.describe('Owner Monitoring Web Dashboard E2E', () => {
         await page.getByRole('button', { name: 'Simpan Pengaturan' }).click();
         await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Pengaturan Playground dan tarif kartu berhasil disimpan.' }).first()).toBeVisible();
 
-        // 5. Verify Shifts, Members, Wallet, Transactions are strictly read-only monitoring
+        // 5. Verify Shifts, Members, Wallet, Transactions have no transactional buttons and no read-only notice banners
         await page.goto('/shifts');
-        await expect(page.getByText(/Mode pantau \(read-only\)/i)).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Pantau Shift Kasir');
+        await expect(page.getByText(/bersifat read-only/i)).toHaveCount(0);
         await expect(page.getByRole('button', { name: /Buka Shift Sekarang|Tutup Shift/i })).toHaveCount(0);
 
         await page.goto('/members');
-        await expect(page.getByText(/Mode pantau \(read-only\)/i)).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Member & Kartu NFC');
+        await expect(page.getByText(/Pendaftaran member baru, blokir kartu/i)).toHaveCount(0);
         await expect(page.getByRole('button', { name: /Daftarkan Member/i })).toHaveCount(0);
 
         await page.goto('/wallet');
-        await expect(page.getByText(/Mode pantau \(read-only\)/i)).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Pantau Wallet & Ledger');
+        await expect(page.getByText(/hanya diproses melalui aplikasi Flutter POS/i)).toHaveCount(0);
         await expect(page.getByRole('button', { name: /Proses Top-Up Saldo|Penyesuaian PIN/i })).toHaveCount(0);
 
         await page.goto('/transactions');
-        await expect(page.getByText(/Mode pantau \(read-only\)/i)).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Riwayat Transaksi');
+        await expect(page.getByText(/Otorisasi refund dan pembatalan/i)).toHaveCount(0);
         await expect(page.getByRole('button', { name: /Refund PIN|^Refund$/i })).toHaveCount(0);
 
         // 6. Verify remaining management pages load with zero horizontal overflow

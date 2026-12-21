@@ -10,7 +10,6 @@
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
     import { formatIdr, txTypeLabel } from '$lib/format';
-    import Smartphone from '@lucide/svelte/icons/smartphone';
 
     let {
         transactions,
@@ -44,13 +43,8 @@
 
 <AppShell
     title="Riwayat Transaksi"
-    subtitle="Mode pantau (read-only) · Seluruh transaksi bermain & refund diproses di Flutter POS"
+    subtitle="Daftar transaksi bermain, top-up, biaya kartu, dan refund"
 >
-    <div class="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-        <Smartphone class="size-4 shrink-0 text-[#1d69d4]" aria-hidden="true" />
-        <span>Otorisasi refund dan pembatalan transaksi dilakukan dengan PIN Supervisor melalui terminal Flutter POS.</span>
-    </div>
-
     <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0">
         <Card.Content class="p-4">
             <form onsubmit={runFilter} class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">

@@ -8,7 +8,6 @@
     import { Badge } from '@/components/ui/badge';
     import { formatIdr, formatNumber, statusBadgeClass } from '$lib/format';
     import Clock from '@lucide/svelte/icons/clock';
-    import Smartphone from '@lucide/svelte/icons/smartphone';
 
     let {
         shifts,
@@ -27,7 +26,7 @@
 
 <AppShell
     title="Pantau Shift Kasir"
-    subtitle="Mode pantau (read-only) · Pembukaan & penutupan shift dilakukan di aplikasi Flutter POS"
+    subtitle="Riwayat buka dan tutup shift kasir (WIB)"
 >
     {#snippet actions()}
         <Badge variant="outline" class="border-[#bfdbfe] bg-[#eff6ff] px-3 py-1.5 text-xs font-medium text-[#12417c]">
@@ -35,11 +34,6 @@
             {formatNumber(openCount)} Shift Aktif
         </Badge>
     {/snippet}
-
-    <div class="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-        <Smartphone class="size-4 shrink-0 text-[#1d69d4]" aria-hidden="true" />
-        <span>Dashboard owner bersifat read-only. Kasir membuka laci, menghitung setoran, dan menutup shift langsung dari terminal Flutter POS.</span>
-    </div>
 
     <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0">
         <Card.Header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

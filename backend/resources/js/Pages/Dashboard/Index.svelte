@@ -110,7 +110,7 @@
 
 <AppShell
     title="Ringkasan Operasional"
-    subtitle="Mode pantau owner · Seluruh transaksi diproses melalui terminal Flutter POS (WIB)"
+    subtitle="Waktu tampil dalam Asia/Jakarta (WIB)"
 >
     {#snippet actions()}
         <ShadcnSelect

@@ -6,7 +6,6 @@
     import { Button } from '@/components/ui/button';
     import { Badge } from '@/components/ui/badge';
     import { formatIdr, statusBadgeClass } from '$lib/format';
-    import Smartphone from '@lucide/svelte/icons/smartphone';
 
     let {
         member,
@@ -23,17 +22,10 @@
     } = $props();
 </script>
 
-<AppShell title={member.full_name} subtitle={`Mode pantau · Kode Member: ${member.member_code}`}>
+<AppShell title={member.full_name} subtitle={`Kode Member: ${member.member_code} · Tarif ganti kartu: ${cardReplacementFee === 0 ? 'Gratis' : formatIdr(cardReplacementFee)}`}>
     {#snippet actions()}
         <Button variant="outline" href="/members">Kembali ke Daftar Member</Button>
     {/snippet}
-
-    <div class="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-        <Smartphone class="size-4 shrink-0 text-[#1d69d4]" aria-hidden="true" />
-        <span>
-            Perubahan profil, blokir kartu, dan ganti kartu hilang (tarif {cardReplacementFee === 0 ? 'Gratis' : formatIdr(cardReplacementFee)}) dilakukan di terminal Flutter POS.
-        </span>
-    </div>
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0">
