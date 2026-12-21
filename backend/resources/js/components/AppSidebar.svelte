@@ -85,28 +85,28 @@
 </script>
 
 <Sidebar.Root collapsible="icon" variant="sidebar" class="border-r border-sidebar-border" aria-label="Navigasi dashboard">
-    <Sidebar.Header class="border-b border-sidebar-border/80 px-3 py-3.5">
+    <Sidebar.Header class="border-b border-sidebar-border/80 px-2.5 py-2.5">
         <Sidebar.Menu>
             <Sidebar.MenuItem>
                 <Sidebar.MenuButton
                     size="lg"
                     tooltipContent={playground.name}
-                    class="rounded-lg bg-white/10 text-white hover:bg-white/15 hover:text-white data-active:bg-white/15"
+                    class="h-10 rounded-lg bg-white/10 px-2 text-white hover:bg-white/15 hover:text-white data-active:bg-white/15"
                 >
                     {#snippet child({ props })}
                         <a href="/dashboard" onclick={closeMobile} {...props}>
-                            <div class="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white/15 ring-1 ring-white/25">
+                            <div class="flex aspect-square size-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white/15 ring-1 ring-white/25">
                                 <img
                                     src={playground.logo_url}
                                     alt={playground.name}
-                                    width="32"
-                                    height="32"
-                                    class="size-8 object-cover"
+                                    width="28"
+                                    height="28"
+                                    class="size-7 object-cover"
                                 />
                             </div>
-                            <div class="ml-1 grid flex-1 text-left text-sm leading-tight">
+                            <div class="ml-0.5 grid flex-1 text-left text-[13px] leading-tight">
                                 <span class="truncate font-semibold tracking-tight text-white">{playground.name}</span>
-                                <span class="truncate text-[11px] text-[#b8d0ec]">Owner Monitoring</span>
+                                <span class="truncate text-[10px] text-[#b8d0ec]">Owner Monitoring</span>
                             </div>
                         </a>
                     {/snippet}
@@ -115,24 +115,24 @@
         </Sidebar.Menu>
     </Sidebar.Header>
 
-    <Sidebar.Content class="py-2">
-        <nav aria-label={sidebar.isMobile ? 'Menu mobile' : 'Menu utama'} class="flex flex-1 flex-col gap-1">
+    <Sidebar.Content class="py-1.5">
+        <nav aria-label={sidebar.isMobile ? 'Menu mobile' : 'Menu utama'} class="flex flex-1 flex-col gap-0.5">
             {#each navGroups as group}
                 {@const visibleItems = group.items.filter((i) => i.show)}
                 {#if visibleItems.length > 0}
-                    <Sidebar.Group class="px-2.5 py-1.5">
-                        <Sidebar.GroupLabel class="px-2 text-[11px] font-medium tracking-wide text-[#b8d0ec]">
+                    <Sidebar.Group class="px-2 py-1">
+                        <Sidebar.GroupLabel class="h-6 px-2 text-[11px] font-medium tracking-wide text-[#b8d0ec]">
                             {group.title}
                         </Sidebar.GroupLabel>
                         <Sidebar.GroupContent>
-                            <Sidebar.Menu class="gap-1">
+                            <Sidebar.Menu class="gap-0.5">
                                 {#each visibleItems as item}
                                     {@const active = isActive(item.match)}
                                     <Sidebar.MenuItem>
                                         <Sidebar.MenuButton
                                             isActive={active}
                                             tooltipContent={item.label}
-                                            class="min-h-[38px] rounded-lg px-2.5 text-[#dce8f7] hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:font-semibold data-active:text-white data-active:shadow-xs data-active:hover:bg-sidebar-primary data-active:hover:text-white"
+                                            class="h-8 gap-2 rounded-md px-2 text-[13px] font-normal text-[#dce8f7] max-lg:h-9 hover:bg-sidebar-accent hover:text-white data-active:bg-sidebar-primary data-active:font-medium data-active:text-white data-active:shadow-xs data-active:hover:bg-sidebar-primary data-active:hover:text-white [&_svg]:size-3.5"
                                         >
                                             {#snippet child({ props })}
                                                 <a
@@ -141,7 +141,7 @@
                                                     aria-current={active ? 'page' : undefined}
                                                     {...props}
                                                 >
-                                                    <item.icon class="size-4 shrink-0" aria-hidden="true" />
+                                                    <item.icon class="shrink-0" aria-hidden="true" />
                                                     <span>{item.label}</span>
                                                 </a>
                                             {/snippet}
@@ -156,7 +156,7 @@
         </nav>
     </Sidebar.Content>
 
-    <Sidebar.Footer class="border-t border-sidebar-border/80 px-2.5 py-3">
+    <Sidebar.Footer class="border-t border-sidebar-border/80 px-2 py-2">
         <Sidebar.Menu>
             <Sidebar.MenuItem>
                 <DropdownMenu.Root>
@@ -165,11 +165,11 @@
                             <Sidebar.MenuButton
                                 size="lg"
                                 tooltipContent={user?.name ?? 'Akun'}
-                                class="rounded-lg text-white hover:bg-sidebar-accent hover:text-white data-[state=open]:bg-sidebar-accent data-[state=open]:text-white"
+                                class="h-10 rounded-md px-2 text-white hover:bg-sidebar-accent hover:text-white data-[state=open]:bg-sidebar-accent data-[state=open]:text-white"
                                 {...props}
                             >
                                 <UserInfo {user} inverted={true} />
-                                <ChevronsUpDown class="ml-auto size-4 text-[#b8d0ec]" aria-hidden="true" />
+                                <ChevronsUpDown class="ml-auto size-3.5 text-[#b8d0ec]" aria-hidden="true" />
                             </Sidebar.MenuButton>
                         {/snippet}
                     </DropdownMenu.Trigger>
