@@ -36,7 +36,7 @@
 >
     {#snippet actions()}
         {#if perms.approve_refund}
-            <Button variant="outline" class="min-h-[40px] gap-2" onclick={runReconcile}>
+            <Button variant="outline" class="gap-1.5" onclick={runReconcile}>
                 <ShieldCheck class="size-4" aria-hidden="true" />
                 <span>Verifikasi Ledger</span>
             </Button>

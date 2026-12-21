@@ -52,7 +52,7 @@
                     type="button"
                     onclick={() => filterStatus('')}
                     aria-pressed={filters.status === ''}
-                    class="min-h-[34px] rounded-full px-3.5 text-xs font-medium transition-colors {filters.status === ''
+                    class="min-h-[28px] rounded-full px-3 text-xs font-medium transition-colors {filters.status === ''
                         ? 'bg-[#181e2c] text-white shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'}"
                 >
@@ -62,7 +62,7 @@
                     type="button"
                     onclick={() => filterStatus('open')}
                     aria-pressed={filters.status === 'open'}
-                    class="min-h-[34px] rounded-full px-3.5 text-xs font-medium transition-colors {filters.status === 'open'
+                    class="min-h-[28px] rounded-full px-3 text-xs font-medium transition-colors {filters.status === 'open'
                         ? 'bg-[#181e2c] text-white shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'}"
                 >
@@ -72,7 +72,7 @@
                     type="button"
                     onclick={() => filterStatus('closed')}
                     aria-pressed={filters.status === 'closed'}
-                    class="min-h-[34px] rounded-full px-3.5 text-xs font-medium transition-colors {filters.status === 'closed'
+                    class="min-h-[28px] rounded-full px-3 text-xs font-medium transition-colors {filters.status === 'closed'
                         ? 'bg-[#181e2c] text-white shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'}"
                 >

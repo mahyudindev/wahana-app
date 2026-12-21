@@ -56,19 +56,19 @@
             <form onsubmit={runFilter} class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
                 <div class="space-y-1.5">
                     <Label for="tx_search">Cari Nomor Transaksi / Nama Member</Label>
-                    <Input id="tx_search" type="search" placeholder="TRX-... atau nama member" bind:value={search} class="min-h-[42px]" />
+                    <Input id="tx_search" type="search" placeholder="TRX-... atau nama member" bind:value={search} />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="tx_type">Tipe Transaksi</Label>
                     <ShadcnSelect id="tx_type" bind:value={type} options={txTypeOptions} onValueChange={() => runFilter()} />
                 </div>
-                <Button type="submit" class="min-h-[42px]">Filter Transaksi</Button>
+                <Button type="submit">Filter Transaksi</Button>
             </form>
         </Card.Content>
     </Card.Root>
 
     <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0">
-        <Card.Content class="pt-6">
+        <Card.Content>
             {#if transactions.data.length === 0}
                 <EmptyState
                     title="Tidak ada transaksi ditemukan"

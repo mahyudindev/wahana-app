@@ -25,7 +25,7 @@
 
 <AppShell title={member.full_name} subtitle={`Mode pantau · Kode Member: ${member.member_code}`}>
     {#snippet actions()}
-        <Button variant="outline" href="/members" class="min-h-[40px]">Kembali ke Daftar Member</Button>
+        <Button variant="outline" href="/members">Kembali ke Daftar Member</Button>
     {/snippet}
 
     <div class="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
@@ -39,7 +39,7 @@
         <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0">
             <Card.Header class="pb-2">
                 <Card.Description class="text-xs">Saldo Wallet Server (Utuh Saat Ganti Kartu)</Card.Description>
-                <Card.Title class="font-money text-2xl text-emerald-700">{formatIdr(wallet?.balance ?? 0)}</Card.Title>
+                <Card.Title class="font-money text-lg text-emerald-700">{formatIdr(wallet?.balance ?? 0)}</Card.Title>
             </Card.Header>
             <Card.Content class="text-xs text-muted-foreground">
                 Status Wallet: {wallet?.status ?? 'active'} | Seq #{wallet?.last_sequence_no ?? 0}

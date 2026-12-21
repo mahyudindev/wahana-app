@@ -62,8 +62,8 @@
 <AppShell title="Pengaturan & Audit Log" subtitle="Atur profil playground, harga kartu custom (gratis/berbayar), limit transaksi, dan jejak audit">
     <Tabs.Root value="general" class="space-y-4">
         <Tabs.List class="flex h-auto flex-wrap justify-start gap-1">
-            <Tabs.Trigger value="general" class="min-h-[40px]">Profil, Tarif Kartu &amp; Limit</Tabs.Trigger>
-            <Tabs.Trigger value="audit" class="min-h-[40px]">Audit Logs ({auditLogs.length})</Tabs.Trigger>
+            <Tabs.Trigger value="general">Profil, Tarif Kartu &amp; Limit</Tabs.Trigger>
+            <Tabs.Trigger value="audit">Audit Logs ({auditLogs.length})</Tabs.Trigger>
         </Tabs.List>
 
         <Tabs.Content value="general">
@@ -77,46 +77,46 @@
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div class="space-y-1.5">
                                 <Label for="set_name">Nama Playground</Label>
-                                <Input id="set_name" required bind:value={form.playground_name} class="min-h-[44px]" />
+                                <Input id="set_name" required bind:value={form.playground_name} />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="set_phone">Nomor Telepon</Label>
-                                <Input id="set_phone" bind:value={form.playground_phone} class="min-h-[44px]" />
+                                <Input id="set_phone" bind:value={form.playground_phone} />
                             </div>
                         </div>
 
                         <div class="space-y-1.5">
                             <Label for="set_addr">Alamat Playground</Label>
-                            <Input id="set_addr" bind:value={form.playground_address} class="min-h-[44px]" />
+                            <Input id="set_addr" bind:value={form.playground_address} />
                         </div>
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div class="space-y-1.5">
                                 <Label for="set_issue_fee">Biaya Kartu Baru (IDR, 0 = Gratis)</Label>
-                                <Input id="set_issue_fee" type="number" min="0" required bind:value={form.card_issuance_fee} class="font-money min-h-[44px]" />
+                                <Input id="set_issue_fee" type="number" min="0" required bind:value={form.card_issuance_fee} class="font-money" />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="set_replace_fee">Biaya Ganti Kartu Hilang (IDR)</Label>
-                                <Input id="set_replace_fee" type="number" min="0" required bind:value={form.card_replacement_fee} class="font-money min-h-[44px]" />
+                                <Input id="set_replace_fee" type="number" min="0" required bind:value={form.card_replacement_fee} class="font-money" />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="set_max_bal">Batas Maks. Saldo Wallet (IDR)</Label>
-                                <Input id="set_max_bal" type="number" min="10000" required bind:value={form.max_wallet_balance} class="font-money min-h-[44px]" />
+                                <Input id="set_max_bal" type="number" min="10000" required bind:value={form.max_wallet_balance} class="font-money" />
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div class="space-y-1.5">
                                 <Label for="set_daily_tx">Maks. Tap Harian per Kartu</Label>
-                                <Input id="set_daily_tx" type="number" min="1" required bind:value={form.daily_tx_limit_per_card} class="font-money min-h-[44px]" />
+                                <Input id="set_daily_tx" type="number" min="1" required bind:value={form.daily_tx_limit_per_card} class="font-money" />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="set_daily_spend">Maks. Belanja Harian per Kartu (IDR)</Label>
-                                <Input id="set_daily_spend" type="number" min="1000" required bind:value={form.daily_spend_limit_per_card} class="font-money min-h-[44px]" />
+                                <Input id="set_daily_spend" type="number" min="1000" required bind:value={form.daily_spend_limit_per_card} class="font-money" />
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="set_min_ver">Versi Minimum POS APK</Label>
-                                <Input id="set_min_ver" required bind:value={form.min_app_version} class="font-money min-h-[44px]" />
+                                <Input id="set_min_ver" required bind:value={form.min_app_version} class="font-money" />
                             </div>
                         </div>
 
@@ -169,7 +169,7 @@
                             </div>
                         </div>
 
-                        <Button type="submit" disabled={form.processing} class="min-h-[44px]">
+                        <Button type="submit" disabled={form.processing}>
                             {form.processing ? 'Menyimpan...' : 'Simpan Pengaturan'}
                         </Button>
                     </form>
@@ -179,7 +179,7 @@
 
         <Tabs.Content value="audit">
             <Card.Root>
-                <Card.Content class="pt-6">
+                <Card.Content>
                     <div tabindex="0" role="region" aria-label="Tabel audit logs" class="overflow-x-auto">
                         <Table.Root>
                             <Table.Header>

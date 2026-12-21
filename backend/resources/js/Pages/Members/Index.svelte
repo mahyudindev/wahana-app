@@ -65,9 +65,9 @@
                             type="search"
                             placeholder="Ketik nama, 0812..., MBR-..., atau UID hex"
                             bind:value={search}
-                            class="min-h-[42px] pr-10"
+                            class="pr-9"
                         />
-                        <Search class="pointer-events-none absolute top-3 right-3 size-4 text-muted-foreground" aria-hidden="true" />
+                        <Search class="pointer-events-none absolute top-2 right-2.5 size-3.5 text-muted-foreground" aria-hidden="true" />
                     </div>
                 </div>
                 <div class="space-y-1.5 sm:w-44">
@@ -79,7 +79,7 @@
                         onValueChange={() => runSearch()}
                     />
                 </div>
-                <Button type="submit" variant="default" class="min-h-[42px]">Cari</Button>
+                <Button type="submit" variant="default">Cari</Button>
             </form>
         </Card.Content>
     </Card.Root>
@@ -133,7 +133,7 @@
                                     <Table.Cell><Badge class={statusBadgeClass(m.status)}>{m.status}</Badge></Table.Cell>
                                     <Table.Cell class="font-money text-right font-semibold">{formatIdr(m.balance)}</Table.Cell>
                                     <Table.Cell class="text-right">
-                                        <Button variant="outline" size="sm" href={`/members/${m.id}`} class="min-h-[36px]">Detail</Button>
+                                        <Button variant="outline" size="sm" href={`/members/${m.id}`}>Detail</Button>
                                     </Table.Cell>
                                 </Table.Row>
                             {/each}

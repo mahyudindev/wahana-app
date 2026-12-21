@@ -72,14 +72,14 @@
 
 <AppShell title="Staf & Hak Akses" subtitle="Kelola akun Owner, Admin, Supervisor, Kasir, Operator, dan Auditor">
     <div class="flex justify-end">
-        <Button class="min-h-[44px] gap-2" onclick={openCreate}>
+        <Button class="gap-1.5" onclick={openCreate}>
             <UserPlus class="size-4" aria-hidden="true" />
             <span>Tambah Staf</span>
         </Button>
     </div>
 
     <Card.Root>
-        <Card.Content class="pt-6">
+        <Card.Content>
             <div tabindex="0" role="region" aria-label="Tabel staf Playground" class="overflow-x-auto">
                 <Table.Root>
                     <Table.Header>
@@ -101,7 +101,7 @@
                                 <Table.Cell><Badge class={statusBadgeClass(s.status)}>{s.status}</Badge></Table.Cell>
                                 <Table.Cell class="text-xs text-muted-foreground">{s.last_login_wib}</Table.Cell>
                                 <Table.Cell class="text-right">
-                                    <Button variant="outline" size="sm" class="min-h-[36px]" onclick={() => openEdit(s)}>Ubah</Button>
+                                    <Button variant="outline" size="sm" onclick={() => openEdit(s)}>Ubah</Button>
                                 </Table.Cell>
                             </Table.Row>
                         {/each}
@@ -119,16 +119,16 @@
             <form onsubmit={submit} class="space-y-4">
                 <div class="space-y-1.5">
                     <Label for="st_name">Nama Lengkap</Label>
-                    <Input id="st_name" required bind:value={form.name} class="min-h-[44px]" />
+                    <Input id="st_name" required bind:value={form.name} />
                 </div>
                 {#if !editing}
                     <div class="space-y-1.5">
                         <Label for="st_email">Email</Label>
-                        <Input id="st_email" type="email" required bind:value={form.email} class="min-h-[44px]" />
+                        <Input id="st_email" type="email" required bind:value={form.email} />
                     </div>
                     <div class="space-y-1.5">
                         <Label for="st_pass">Kata Sandi (Min. 8 Karakter)</Label>
-                        <PasswordInput id="st_pass" required minlength={8} bind:value={form.password} class="min-h-[44px]" />
+                        <PasswordInput id="st_pass" required minlength={8} bind:value={form.password} />
                     </div>
                 {/if}
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -145,11 +145,11 @@
                 </div>
                 <div class="space-y-1.5">
                     <Label for="st_pin">PIN Otorisasi 6 Digit (Untuk Supervisor/Owner)</Label>
-                    <Input id="st_pin" type="password" inputmode="numeric" maxlength={6} placeholder="Opsional 6 digit angka" bind:value={form.pin} class="min-h-[44px]" />
+                    <Input id="st_pin" type="password" inputmode="numeric" maxlength={6} placeholder="Opsional 6 digit angka" bind:value={form.pin} />
                 </div>
                 <Dialog.Footer>
-                    <Button type="button" variant="outline" class="min-h-[44px]" onclick={() => (modalOpen = false)}>Batal</Button>
-                    <Button type="submit" disabled={form.processing} class="min-h-[44px]">Simpan</Button>
+                    <Button type="button" variant="outline" onclick={() => (modalOpen = false)}>Batal</Button>
+                    <Button type="submit" disabled={form.processing}>Simpan</Button>
                 </Dialog.Footer>
             </form>
         </Dialog.Content>

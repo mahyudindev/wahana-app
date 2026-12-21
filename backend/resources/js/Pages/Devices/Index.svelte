@@ -49,12 +49,12 @@
 <AppShell title="Terminal POS Terdaftar" subtitle="Kelola perangkat Android POS (Blueprint mPOS332) dan pairing token">
     {#if perms.manage_operations}
         <div class="flex justify-end">
-            <Button class="min-h-[44px]" onclick={() => (modalOpen = true)}>Daftarkan Terminal Baru</Button>
+            <Button onclick={() => (modalOpen = true)}>Daftarkan Terminal Baru</Button>
         </div>
     {/if}
 
     <Card.Root>
-        <Card.Content class="pt-6">
+        <Card.Content>
             {#if devices.length === 0}
                 <EmptyState title="Belum ada terminal POS" description="Daftarkan terminal POS untuk mendapatkan kode pairing perangkat." />
             {:else}
@@ -85,7 +85,7 @@
                                     {#if perms.manage_operations}
                                         <Table.Cell class="text-right">
                                             {#if d.status !== 'revoked'}
-                                                <Button variant="destructive" size="sm" class="min-h-[36px]" onclick={() => (revokeTarget = d)}>Cabut Izin</Button>
+                                                <Button variant="destructive" size="sm" onclick={() => (revokeTarget = d)}>Cabut Izin</Button>
                                             {:else}
                                                 <span class="text-xs text-muted-foreground">Dicabut</span>
                                             {/if}
@@ -109,23 +109,23 @@
             <form onsubmit={submitDevice} class="space-y-4">
                 <div class="space-y-1.5">
                     <Label for="dev_code">Kode Terminal</Label>
-                    <Input id="dev_code" required placeholder="POS-02" bind:value={form.device_code} class="font-money min-h-[44px]" />
+                    <Input id="dev_code" required placeholder="POS-02" bind:value={form.device_code} class="font-money" />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="dev_name">Nama Terminal</Label>
-                    <Input id="dev_name" required placeholder="Kasir Lantai 2" bind:value={form.name} class="min-h-[44px]" />
+                    <Input id="dev_name" required placeholder="Kasir Lantai 2" bind:value={form.name} />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="dev_model">Model Perangkat</Label>
-                    <Input id="dev_model" bind:value={form.model} class="min-h-[44px]" />
+                    <Input id="dev_model" bind:value={form.model} />
                 </div>
                 <div class="space-y-1.5">
                     <Label for="dev_loc">Lokasi</Label>
-                    <Input id="dev_loc" placeholder="Area Gerbang Masuk" bind:value={form.branch_location} class="min-h-[44px]" />
+                    <Input id="dev_loc" placeholder="Area Gerbang Masuk" bind:value={form.branch_location} />
                 </div>
                 <Dialog.Footer>
-                    <Button type="button" variant="outline" class="min-h-[44px]" onclick={() => (modalOpen = false)}>Batal</Button>
-                    <Button type="submit" disabled={form.processing} class="min-h-[44px]">Buat Kode Pairing</Button>
+                    <Button type="button" variant="outline" onclick={() => (modalOpen = false)}>Batal</Button>
+                    <Button type="submit" disabled={form.processing}>Buat Kode Pairing</Button>
                 </Dialog.Footer>
             </form>
         </Dialog.Content>
@@ -138,8 +138,8 @@
                 <Dialog.Description>Perangkat ini akan langsung diblokir pada permintaan API berikutnya.</Dialog.Description>
             </Dialog.Header>
             <Dialog.Footer>
-                <Button type="button" variant="outline" class="min-h-[44px]" onclick={() => (revokeTarget = null)}>Batal</Button>
-                <Button type="button" variant="destructive" class="min-h-[44px]" onclick={confirmRevoke}>Cabut Sekarang</Button>
+                <Button type="button" variant="outline" onclick={() => (revokeTarget = null)}>Batal</Button>
+                <Button type="button" variant="destructive" onclick={confirmRevoke}>Cabut Sekarang</Button>
             </Dialog.Footer>
         </Dialog.Content>
     </Dialog.Root>

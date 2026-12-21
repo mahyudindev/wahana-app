@@ -36,7 +36,7 @@
     <Tooltip.Provider delayDuration={0}>
         <div class="flex gap-3" role="img" aria-label={title}>
             <!-- Y-axis ticks -->
-            <div class="font-money flex h-56 shrink-0 flex-col justify-between pb-6 text-right text-[11px] text-muted-foreground">
+            <div class="font-money flex h-[200px] shrink-0 flex-col justify-between pb-6 text-right text-[11px] text-muted-foreground">
                 {#each yTicks as tick}
                     <span>{maxVal > 0 ? formatCompactIdr(Math.round(tick)) : Math.round(tick)}</span>
                 {/each}
@@ -44,7 +44,7 @@
 
             <!-- Dashed grid & bars -->
             <div class="relative min-w-0 flex-1">
-                <div class="relative flex h-50 flex-col justify-between">
+                <div class="relative flex h-44 flex-col justify-between">
                     {#each yTicks as _}
                         <div class="w-full border-t border-dashed border-border"></div>
                     {/each}

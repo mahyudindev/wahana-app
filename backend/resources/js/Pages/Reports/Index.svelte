@@ -124,17 +124,17 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
-                <Button type="button" variant="secondary" onclick={applyFilters} class="min-h-[44px]">Terapkan Filter</Button>
+                <Button type="button" variant="secondary" onclick={applyFilters}>Terapkan Filter</Button>
                 <div class="flex flex-wrap gap-2">
-                    <Button variant="default" href={`/reports/export/pdf?${exportQuery}`} class="min-h-[44px] gap-2">
+                    <Button variant="default" href={`/reports/export/pdf?${exportQuery}`} class="gap-1.5">
                         <FileText class="size-4" aria-hidden="true" />
                         <span>Download PDF</span>
                     </Button>
-                    <Button variant="outline" href={`/reports/export/excel?${exportQuery}`} class="min-h-[44px] gap-2">
+                    <Button variant="outline" href={`/reports/export/excel?${exportQuery}`} class="gap-1.5">
                         <FileSpreadsheet class="size-4" aria-hidden="true" />
                         <span>Download Excel (.xlsx)</span>
                     </Button>
-                    <Button variant="outline" href={`/reports/export/csv?${exportQuery}`} class="min-h-[44px] gap-2">
+                    <Button variant="outline" href={`/reports/export/csv?${exportQuery}`} class="gap-1.5">
                         <Download class="size-4" aria-hidden="true" />
                         <span>Download CSV</span>
                     </Button>
@@ -152,16 +152,16 @@
 
     <Tabs.Root value="daily" class="space-y-4">
         <Tabs.List class="flex h-auto w-full flex-wrap justify-start gap-1.5 sm:w-fit">
-            <Tabs.Trigger value="daily" class="min-h-[40px]">Pendapatan Harian</Tabs.Trigger>
-            <Tabs.Trigger value="wahana" class="min-h-[40px]">Laporan Wahana</Tabs.Trigger>
-            <Tabs.Trigger value="hourly" class="min-h-[40px]">Jam Ramai</Tabs.Trigger>
-            <Tabs.Trigger value="shifts" class="min-h-[40px]">Shift &amp; Kasir</Tabs.Trigger>
-            <Tabs.Trigger value="members" class="min-h-[40px]">Member Teraktif</Tabs.Trigger>
+            <Tabs.Trigger value="daily">Pendapatan Harian</Tabs.Trigger>
+            <Tabs.Trigger value="wahana">Laporan Wahana</Tabs.Trigger>
+            <Tabs.Trigger value="hourly">Jam Ramai</Tabs.Trigger>
+            <Tabs.Trigger value="shifts">Shift &amp; Kasir</Tabs.Trigger>
+            <Tabs.Trigger value="members">Member Teraktif</Tabs.Trigger>
         </Tabs.List>
 
         <Tabs.Content value="daily">
             <Card.Root>
-                <Card.Content class="pt-6 space-y-6">
+                <Card.Content class="space-y-4">
                     <SvgBarChart
                         title="Pendapatan Bermain vs Top-Up Harian (WIB)"
                         primaryLabel="Play Revenue"
@@ -200,7 +200,7 @@
 
         <Tabs.Content value="wahana">
             <Card.Root>
-                <Card.Content class="pt-6">
+                <Card.Content>
                     {#if wahanaBreakdown.length === 0}
                         <EmptyState title="Belum ada transaksi wahana" description="Belum ada kunjungan wahana pada periode ini." />
                     {:else}
@@ -235,7 +235,7 @@
 
         <Tabs.Content value="hourly">
             <Card.Root>
-                <Card.Content class="pt-6">
+                <Card.Content>
                     <SvgBarChart
                         title="Pendapatan Bermain per Jam (WIB)"
                         primaryLabel="Pendapatan Bermain"
@@ -247,7 +247,7 @@
 
         <Tabs.Content value="shifts">
             <Card.Root>
-                <Card.Content class="pt-6">
+                <Card.Content>
                     <div tabindex="0" role="region" aria-label="Laporan shift kasir" class="overflow-x-auto">
                         <Table.Root>
                             <Table.Header>
@@ -280,7 +280,7 @@
 
         <Tabs.Content value="members">
             <Card.Root>
-                <Card.Content class="pt-6">
+                <Card.Content>
                     {#if topMembers.length === 0}
                         <EmptyState title="Belum ada data member bermain" description="Data member dengan transaksi bermain akan tampil di sini." />
                     {:else}

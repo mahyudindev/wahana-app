@@ -95,8 +95,8 @@
 <AppShell title="Manajemen Wahana" subtitle="Atur tarif weekday/weekend dan pantau pendapatan per wahana">
     {#if perms.manage_operations}
         <div class="flex flex-wrap justify-end gap-2">
-            <Button variant="outline" class="min-h-[44px]" onclick={() => (catModalOpen = true)}>Tambah Kategori</Button>
-            <Button class="min-h-[44px] gap-2" onclick={openCreate}>
+            <Button variant="outline" onclick={() => (catModalOpen = true)}>Tambah Kategori</Button>
+            <Button class="gap-1.5" onclick={openCreate}>
                 <Plus class="size-4" aria-hidden="true" />
                 <span>Tambah Wahana</span>
             </Button>
@@ -126,7 +126,7 @@
                                 <span class="text-xs text-muted-foreground">{formatNumber(w.guest_count)} kunjungan</span>
                             </div>
                             {#if perms.manage_operations}
-                                <Button variant="outline" class="min-h-[44px] w-full" onclick={() => openEdit(w)}>Ubah Tarif / Detail</Button>
+                                <Button variant="outline" class="w-full" onclick={() => openEdit(w)}>Ubah Tarif / Detail</Button>
                             {/if}
                         </div>
                     {/each}
@@ -162,7 +162,7 @@
                                     <Table.Cell><Badge class={statusBadgeClass(w.status)}>{w.status}</Badge></Table.Cell>
                                     {#if perms.manage_operations}
                                         <Table.Cell class="text-right">
-                                            <Button variant="outline" size="sm" class="min-h-[36px]" onclick={() => openEdit(w)}>Edit</Button>
+                                            <Button variant="outline" size="sm" onclick={() => openEdit(w)}>Edit</Button>
                                         </Table.Cell>
                                     {/if}
                                 </Table.Row>
@@ -183,7 +183,7 @@
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="space-y-1.5">
                         <Label for="wh_code">Kode Wahana</Label>
-                        <Input id="wh_code" required disabled={!!editing} placeholder="WHN-005" bind:value={form.code} class="font-money min-h-[44px]" />
+                        <Input id="wh_code" required disabled={!!editing} placeholder="WHN-005" bind:value={form.code} class="font-money" />
                     </div>
                     <div class="space-y-1.5">
                         <Label for="wh_cat">Kategori</Label>
@@ -192,22 +192,22 @@
                 </div>
                 <div class="space-y-1.5">
                     <Label for="wh_name">Nama Wahana</Label>
-                    <Input id="wh_name" required bind:value={form.name} class="min-h-[44px]" />
+                    <Input id="wh_name" required bind:value={form.name} />
                 </div>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="space-y-1.5">
                         <Label for="wh_price">Tarif Weekday (IDR)</Label>
-                        <Input id="wh_price" type="number" min="0" required bind:value={form.price} class="font-money min-h-[44px]" />
+                        <Input id="wh_price" type="number" min="0" required bind:value={form.price} class="font-money" />
                     </div>
                     <div class="space-y-1.5">
                         <Label for="wh_weekend">Tarif Weekend (Opsional)</Label>
-                        <Input id="wh_weekend" type="number" min="0" bind:value={form.weekend_price} class="font-money min-h-[44px]" />
+                        <Input id="wh_weekend" type="number" min="0" bind:value={form.weekend_price} class="font-money" />
                     </div>
                 </div>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="space-y-1.5">
                         <Label for="wh_dur">Durasi Menit (Opsional)</Label>
-                        <Input id="wh_dur" type="number" min="1" bind:value={form.duration_minutes} class="min-h-[44px]" />
+                        <Input id="wh_dur" type="number" min="1" bind:value={form.duration_minutes} />
                     </div>
                     <div class="space-y-1.5">
                         <Label for="wh_status">Status</Label>
@@ -215,8 +215,8 @@
                     </div>
                 </div>
                 <Dialog.Footer>
-                    <Button type="button" variant="outline" class="min-h-[44px]" onclick={() => (modalOpen = false)}>Batal</Button>
-                    <Button type="submit" disabled={form.processing} class="min-h-[44px]">Simpan Wahana</Button>
+                    <Button type="button" variant="outline" onclick={() => (modalOpen = false)}>Batal</Button>
+                    <Button type="submit" disabled={form.processing}>Simpan Wahana</Button>
                 </Dialog.Footer>
             </form>
         </Dialog.Content>
@@ -228,11 +228,11 @@
             <form onsubmit={submitCategory} class="space-y-4">
                 <div class="space-y-1.5">
                     <Label for="cat_name">Nama Kategori</Label>
-                    <Input id="cat_name" required bind:value={catForm.name} class="min-h-[44px]" />
+                    <Input id="cat_name" required bind:value={catForm.name} />
                 </div>
                 <Dialog.Footer>
-                    <Button type="button" variant="outline" class="min-h-[44px]" onclick={() => (catModalOpen = false)}>Batal</Button>
-                    <Button type="submit" disabled={catForm.processing} class="min-h-[44px]">Simpan</Button>
+                    <Button type="button" variant="outline" onclick={() => (catModalOpen = false)}>Batal</Button>
+                    <Button type="submit" disabled={catForm.processing}>Simpan</Button>
                 </Dialog.Footer>
             </form>
         </Dialog.Content>

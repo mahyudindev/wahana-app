@@ -13,7 +13,7 @@
 <div
 	bind:this={ref}
 	data-slot="card-title"
-	class={cn("text-base leading-normal font-medium group-data-[size=sm]/card:text-sm", className)}
+	class={cn("text-sm leading-snug font-semibold group-data-[size=sm]/card:text-[13px]", className)}
 	{...restProps}
 >
 	{@render children?.()}

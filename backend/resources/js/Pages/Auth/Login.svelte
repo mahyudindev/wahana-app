@@ -44,8 +44,8 @@
     duration={6000}
 />
 
-<div class="flex min-h-svh flex-col items-center justify-center gap-6 bg-[#f8fafc] p-6 md:p-10">
-    <main class="w-full max-w-sm rounded-2xl border border-border bg-card p-8 shadow-[0_4px_20px_rgba(18,65,124,0.08)]">
+<div class="flex min-h-svh flex-col items-center justify-center gap-4 bg-[#f8fafc] p-4 md:p-8">
+    <main class="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-[0_4px_20px_rgba(18,65,124,0.08)]">
         <div class="flex flex-col gap-8">
             <div class="flex flex-col items-center gap-4">
                 <div class="flex size-12 items-center justify-center overflow-hidden rounded-xl border border-border shadow-xs">
@@ -66,8 +66,8 @@
                 </div>
             </div>
 
-            <form onsubmit={submit} class="flex flex-col gap-5">
-                <div class="grid gap-2">
+            <form onsubmit={submit} class="flex flex-col gap-3.5">
+                <div class="grid gap-1.5">
                     <Label for="email">Email Staf</Label>
                     <Input
                         id="email"
@@ -78,12 +78,11 @@
                         placeholder="nama@playground.id"
                         aria-invalid={!!form.errors.email}
                         bind:value={form.email}
-                        class="min-h-[40px]"
                     />
                     <InputError message={form.errors.email} />
                 </div>
 
-                <div class="grid gap-2">
+                <div class="grid gap-1.5">
                     <Label for="password">Kata Sandi</Label>
                     <PasswordInput
                         id="password"
@@ -92,19 +91,18 @@
                         required
                         placeholder="Masukkan kata sandi"
                         bind:value={form.password}
-                        class="min-h-[40px]"
                     />
                     <InputError message={form.errors.password} />
                 </div>
 
-                <div class="flex items-center space-x-2.5">
+                <div class="flex items-center space-x-2">
                     <Checkbox id="remember" bind:checked={form.remember} />
-                    <Label for="remember" class="cursor-pointer text-sm font-normal">
+                    <Label for="remember" class="cursor-pointer text-xs font-normal">
                         Ingat sesi di perangkat ini
                     </Label>
                 </div>
 
-                <Button type="submit" disabled={form.processing} class="mt-2 min-h-[40px] w-full">
+                <Button type="submit" disabled={form.processing} class="mt-1 w-full">
                     {#if form.processing}
                         <Spinner class="mr-2" />
                     {/if}

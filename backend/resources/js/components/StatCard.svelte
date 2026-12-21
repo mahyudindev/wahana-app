@@ -52,34 +52,34 @@
     });
 </script>
 
-<Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0">
-    <Card.Content class="flex flex-col justify-between gap-4 p-5">
-        <div class="flex items-center gap-3">
+<Card.Root class="rounded-xl border border-border bg-card py-0 shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-0">
+    <Card.Content class="flex flex-col justify-between gap-2.5 p-3.5 sm:p-4">
+        <div class="flex items-center gap-2.5">
             {#if icon}
                 <div
-                    class="flex size-9 shrink-0 items-center justify-center rounded-lg {palette.box}"
+                    class="flex size-8 shrink-0 items-center justify-center rounded-lg {palette.box} [&_svg]:size-3.5"
                     aria-hidden="true"
                 >
                     {@render icon()}
                 </div>
             {/if}
-            <p class="truncate text-sm font-medium text-muted-foreground">{label}</p>
+            <p class="truncate text-xs font-medium text-muted-foreground">{label}</p>
         </div>
 
-        <div class="flex items-end justify-between gap-3">
-            <div class="min-w-0 space-y-1">
-                <p class="font-money truncate text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
+        <div class="flex items-end justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+                <p class="font-money truncate text-lg font-bold tracking-tight text-foreground sm:text-xl">
                     {value}
                 </p>
                 {#if hint}
-                    <p class="truncate text-xs text-muted-foreground">{hint}</p>
+                    <p class="truncate text-[11px] text-muted-foreground">{hint}</p>
                 {/if}
             </div>
             {#if sparkPath}
                 <svg
                     viewBox="0 0 68 24"
-                    width="68"
-                    height="24"
+                    width="56"
+                    height="20"
                     class="shrink-0"
                     aria-hidden="true"
                 >

@@ -121,12 +121,12 @@
             class="w-full sm:w-44"
         />
 
-        <Button variant="outline" href={`/reports/export/pdf?${exportQuery}`} class="min-h-[40px] gap-2">
+        <Button variant="outline" href={`/reports/export/pdf?${exportQuery}`} class="gap-1.5">
             <FileText class="size-4" aria-hidden="true" />
             <span>Export PDF</span>
         </Button>
 
-        <Button variant="outline" href={`/reports/export/excel?${exportQuery}`} class="min-h-[40px] gap-2">
+        <Button variant="outline" href={`/reports/export/excel?${exportQuery}`} class="gap-1.5">
             <FileSpreadsheet class="size-4" aria-hidden="true" />
             <span>Export Excel</span>
         </Button>
@@ -141,7 +141,7 @@
                         type="button"
                         onclick={() => selectPeriod(pill.value)}
                         aria-pressed={period === pill.value}
-                        class="min-h-[34px] rounded-full px-4 text-xs font-medium transition-colors {period === pill.value
+                        class="min-h-[28px] rounded-full px-3 text-xs font-medium transition-colors {period === pill.value
                             ? 'bg-[#181e2c] text-white shadow-xs'
                             : 'text-muted-foreground hover:text-foreground'}"
                     >
@@ -154,7 +154,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <ShadcnDatePicker id="dash-from" bind:value={from} class="w-40" />
                     <ShadcnDatePicker id="dash-to" bind:value={to} class="w-40" />
-                    <Button type="button" size="sm" onclick={() => applyFilters('custom')} class="min-h-[40px]">
+                    <Button type="button" size="sm" onclick={() => applyFilters('custom')}>
                         Terapkan
                     </Button>
                 </div>
@@ -168,7 +168,7 @@
     </div>
 
     <!-- Row 1: 3 Primary KPI Cards -->
-    <section aria-label="Metrik Keuangan Utama" class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <section aria-label="Metrik Keuangan Utama" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
             label="Total Transaksi"
             value={formatNumber(overview.tx_count)}
@@ -207,13 +207,13 @@
     </section>
 
     <!-- Row 2: Payment Breakdown (4 cols) + Revenue Chart (8 cols) -->
-    <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0 lg:col-span-4">
-            <Card.Header class="pb-3">
-                <Card.Title class="text-sm font-semibold">Ringkasan Pembayaran &amp; Kas</Card.Title>
-                <Card.Description class="text-xs">Penerimaan top-up &amp; biaya kartu pada periode terpilih</Card.Description>
+    <section class="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-0 lg:col-span-4">
+            <Card.Header class="pb-1">
+                <Card.Title class="text-[13px] font-semibold">Ringkasan Pembayaran &amp; Kas</Card.Title>
+                <Card.Description class="text-[11px]">Penerimaan top-up &amp; biaya kartu pada periode terpilih</Card.Description>
             </Card.Header>
-            <Card.Content class="flex min-h-[260px] flex-col justify-between gap-4">
+            <Card.Content class="flex min-h-[210px] flex-col justify-between gap-3">
                 {#if !hasPaymentData}
                     <div class="flex flex-1 flex-col items-center justify-center py-6 text-center">
                         <div class="mb-3 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -263,11 +263,11 @@
             </Card.Content>
         </Card.Root>
 
-        <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-0 lg:col-span-8">
-            <Card.Header class="flex flex-row items-start justify-between gap-2 pb-3">
+        <Card.Root class="rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.05)] ring-0 lg:col-span-8">
+            <Card.Header class="flex flex-row items-start justify-between gap-2 pb-1">
                 <div class="space-y-0.5">
-                    <Card.Title class="text-sm font-semibold">Grafik Pendapatan &amp; Top-Up</Card.Title>
-                    <Card.Description class="text-xs">
+                    <Card.Title class="text-[13px] font-semibold">Grafik Pendapatan &amp; Top-Up</Card.Title>
+                    <Card.Description class="text-[11px]">
                         Pendapatan bermain diakui saat tap wahana; top-up dicatat sebagai kewajiban wallet.
                     </Card.Description>
                 </div>

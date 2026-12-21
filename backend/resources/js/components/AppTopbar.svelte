@@ -18,7 +18,7 @@
     const user = $derived((page.props as any).auth?.user);
 </script>
 
-<header class="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4 sm:px-6">
+<header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-3 sm:px-4">
     <div class="flex min-w-0 items-center gap-2.5">
         {#if sidebar.isMobile}
             <Button

@@ -65,7 +65,7 @@
                 variant="outline"
                 {disabled}
                 class={cn(
-                    'min-h-[44px] w-full justify-start bg-background text-left font-normal',
+                    'h-8 w-full justify-start bg-background text-left text-[13px] font-normal',
                     !value && 'text-muted-foreground',
                     className
                 )}

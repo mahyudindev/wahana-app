@@ -61,7 +61,7 @@
 >
     <Select.Trigger
         {id}
-        class={cn('min-h-[44px] w-full bg-background text-left', className)}
+        class={cn('h-8 w-full bg-background text-left text-[13px]', className)}
     >
         <span class="truncate">{selectedLabel}</span>
     </Select.Trigger>
