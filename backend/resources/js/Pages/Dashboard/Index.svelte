@@ -12,8 +12,6 @@
     import Activity from '@lucide/svelte/icons/activity';
     import TrendingUp from '@lucide/svelte/icons/trending-up';
     import Wallet from '@lucide/svelte/icons/wallet';
-    import FileText from '@lucide/svelte/icons/file-text';
-    import FileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
     import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone';
 
     let {
@@ -60,16 +58,6 @@
             ...(deviceId ? { pos_device_id: deviceId } : {}),
         }, { preserveState: true, replace: true });
     }
-
-    const exportQuery = $derived.by(() => {
-        const params = new URLSearchParams({ period });
-        if (period === 'custom') {
-            params.set('from', from);
-            params.set('to', to);
-        }
-        if (deviceId) params.set('pos_device_id', deviceId);
-        return params.toString();
-    });
 
     const periodPills = [
         { value: 'today', label: 'Hari Ini' },
@@ -120,16 +108,6 @@
             onValueChange={() => applyFilters()}
             class="w-full sm:w-44"
         />
-
-        <Button variant="outline" href={`/reports/export/pdf?${exportQuery}`} class="gap-1.5">
-            <FileText class="size-4" aria-hidden="true" />
-            <span>Export PDF</span>
-        </Button>
-
-        <Button variant="outline" href={`/reports/export/excel?${exportQuery}`} class="gap-1.5">
-            <FileSpreadsheet class="size-4" aria-hidden="true" />
-            <span>Export Excel</span>
-        </Button>
     {/snippet}
 
     <!-- Period Segmented Pills (KostPOS rhythm) -->

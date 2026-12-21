@@ -23,8 +23,8 @@ test.describe('Owner Monitoring Web Dashboard E2E', () => {
         await page.waitForURL('**/dashboard');
         await expect(page.getByRole('heading', { level: 1 })).toContainText('Ringkasan Operasional');
 
-        // Confirm no transactional CTA buttons exist on Owner dashboard
-        await expect(page.getByRole('link', { name: /Buka Shift Kasir|Top-Up \/ Kasir/i })).toHaveCount(0);
+        // Confirm no transactional CTA or export buttons exist on Owner dashboard
+        await expect(page.getByRole('link', { name: /Buka Shift Kasir|Top-Up \/ Kasir|Export PDF|Export Excel/i })).toHaveCount(0);
 
         // 2. Zero horizontal overflow, full-width layout, Light Mode only, & KostPOS navy sidebar color
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
