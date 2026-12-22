@@ -45,7 +45,7 @@ class EntryTransactionService
             throw new DomainException('INVALID_QUANTITY', 'Jumlah tiket/tap harus antara 1 sampai 20.', 422);
         }
 
-        $isWalkIn = ! $redeemFree && in_array($paymentMethod, ['cash', 'noncash'], true);
+        $isWalkIn = ! $redeemFree && in_array($paymentMethod, ['cash', 'noncash'], true) && ! $rawCardUid;
         $uid = $rawCardUid ? CardNormalizer::normalizeUid($rawCardUid) : null;
 
         if (! $isWalkIn && ! $uid) {
@@ -77,7 +77,7 @@ class EntryTransactionService
                 return $this->processWalkIn($operator, $ticket, $quantity, $paymentMethod, $shift, $device, $idempotencyKey, $now);
             }
 
-            return $this->processMemberEntry($operator, $uid, $ticket, $quantity, $redeemFree, $shift, $device, $idempotencyKey, $now);
+            return $this->processMemberEntry($operator, $uid, $ticket, $quantity, $paymentMethod, $redeemFree, $shift, $device, $idempotencyKey, $now);
         });
     }
 
@@ -175,6 +175,7 @@ class EntryTransactionService
         string $uid,
         TicketType $ticket,
         int $quantity,
+        string $paymentMethod,
         bool $redeemFree,
         mixed $shift,
         ?PosDevice $device,
@@ -218,14 +219,20 @@ class EntryTransactionService
             $this->enforceDailyLimitsAndAnomalies($card, $totalAmount, $device, $operator);
         }
 
-        $pm = $redeemFree ? PaymentMethod::Loyalty : PaymentMethod::Wallet;
+        $pm = match (true) {
+            $redeemFree => PaymentMethod::Loyalty,
+            $paymentMethod === 'cash' => PaymentMethod::Cash,
+            $paymentMethod === 'noncash' => PaymentMethod::NonCash,
+            default => PaymentMethod::Wallet,
+        };
+        $useWallet = $pm === PaymentMethod::Wallet;
         $tx = Transaction::query()->create([
             'transaction_number' => CardNormalizer::generateCode('TRX'),
             'type' => TransactionType::EntryCharge,
             'status' => 'completed',
             'member_id' => $member->id,
             'card_id' => $card->id,
-            'wallet_id' => $wallet->id,
+            'wallet_id' => $useWallet ? $wallet->id : null,
             'shift_id' => $shift?->id,
             'pos_device_id' => $device?->id,
             'actor_user_id' => $operator->id,
@@ -254,18 +261,20 @@ class EntryTransactionService
         $balanceAfter = $wallet->balance;
 
         if (! $redeemFree) {
-            $entry = $this->ledger->postEntry(
-                $wallet,
-                $tx,
-                LedgerEntryType::EntryCharge,
-                -$totalAmount,
-                $operator,
-                $shift,
-                $device,
-                "{$ticket->name} (x{$effectiveQty} / {$guestCount} orang)"
-            );
-            $balanceBefore = $entry->balance_before;
-            $balanceAfter = $entry->balance_after;
+            if ($useWallet) {
+                $entry = $this->ledger->postEntry(
+                    $wallet,
+                    $tx,
+                    LedgerEntryType::EntryCharge,
+                    -$totalAmount,
+                    $operator,
+                    $shift,
+                    $device,
+                    "{$ticket->name} (x{$effectiveQty} / {$guestCount} orang)"
+                );
+                $balanceBefore = $entry->balance_before;
+                $balanceAfter = $entry->balance_after;
+            }
 
             // Loyalty stamp progression: every 10 paid member entries grants 1 free ticket
             $totalStamps = (int) $member->loyalty_stamp_count + $effectiveQty;
